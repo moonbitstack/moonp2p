@@ -1,0 +1,52 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonp2p/mux"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/mooncrypt/aead/chachapoly",
+}
+
+// Values
+pub fn decode_yamux(BytesView) -> YamuxFrame raise MuxError
+
+pub fn encode_yamux(YamuxFrame) -> Bytes
+
+pub fn x25519_public(BytesView) -> Bytes raise MuxError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror MuxError {
+  InvalidFrame(String)
+  NoiseError(String)
+}
+
+// Types and methods
+pub struct NoiseSession {
+  cipher : @chachapoly.ChaChaPoly
+  mut tx_nonce : UInt64
+  mut rx_nonce : UInt64
+}
+pub fn NoiseSession::decrypt(Self, BytesView) -> Bytes raise MuxError
+pub fn NoiseSession::encrypt(Self, BytesView) -> Bytes
+pub fn NoiseSession::handshake_xx(BytesView, BytesView) -> Self raise MuxError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct YamuxFrame {
+  version : Int32
+  frame_type : YamuxType
+  flags : Int32
+  stream_id : UInt32
+  payload : Bytes
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum YamuxType {
+  Data
+  WindowUpdate
+  Ping
+  GoAway
+}
+
+// Type aliases
+
+// Traits

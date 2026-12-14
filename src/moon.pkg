@@ -1,0 +1,10 @@
+import {
+  "moonbitstack/moonp2p/id",
+  "moonbitstack/moonp2p/swarm",
+  "moonbitstack/moonp2p/kad",
+  "moonbitstack/moonp2p/pubsub",
+}
+
+import {
+  "moonbitstack/moonp2p/mux",
+} for "test"

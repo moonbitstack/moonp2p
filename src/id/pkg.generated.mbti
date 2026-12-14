@@ -1,0 +1,60 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonp2p/id"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/mooncrypt/sign/ed25519",
+  "moonbitstack/moonip",
+}
+
+// Values
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror IdError {
+  InvalidPeerId(String)
+  InvalidMultiaddr(String)
+  CryptoFailed(String)
+}
+
+// Types and methods
+pub struct Keypair {
+  priv_key : @ed25519.PrivateKey
+  pub_key : @ed25519.PublicKey
+}
+pub fn Keypair::from_seed(BytesView) -> Self
+pub fn Keypair::peer_id(Self) -> PeerId
+pub fn Keypair::sign(Self, BytesView) -> Bytes
+pub fn Keypair::verify(Self, BytesView, BytesView) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub struct Multiaddr {
+  protocols : Array[Protocol]
+}
+pub fn Multiaddr::decode(BytesView) -> Self raise IdError
+pub fn Multiaddr::encode(Self) -> Bytes
+pub fn Multiaddr::parse(StringView) -> Self raise IdError
+pub fn Multiaddr::to_string(Self) -> String
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub struct PeerId {
+  multihash : Bytes
+}
+pub fn PeerId::bytes(Self) -> Bytes
+pub fn PeerId::from_base58(StringView) -> Self raise IdError
+pub fn PeerId::to_base58(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Protocol {
+  Ip4(@moonip.Addr)
+  Ip6(@moonip.Addr)
+  Tcp(Int32)
+  Udp(Int32)
+  QuicV1
+  Dns(String)
+  P2p(PeerId)
+}
+
+// Type aliases
+
+// Traits

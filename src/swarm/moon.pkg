@@ -1,0 +1,5 @@
+import {
+  "moonbitstack/moonp2p/id",
+  "moonbitstack/mooncrdt",
+  "moonbitstack/mooncrdt/doc",
+}

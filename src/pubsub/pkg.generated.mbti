@@ -1,0 +1,38 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonp2p/pubsub"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonp2p/id",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct GossipMessage {
+  topic : String
+  from : @id.PeerId
+  seqno : UInt64
+  data : Bytes
+}
+pub fn GossipMessage::message_id(Self) -> Bytes
+
+pub struct GossipSub {
+  local_id : @id.PeerId
+  topics : Map[String, Bool]
+  mesh : Map[String, Array[@id.PeerId]]
+  seen : Map[Bytes, Bool]
+}
+pub fn GossipSub::graft(Self, String, @id.PeerId) -> Unit
+pub fn GossipSub::new(@id.PeerId) -> Self
+pub fn GossipSub::prune(Self, String, @id.PeerId) -> Unit
+pub fn GossipSub::publish(Self, String, UInt64, Bytes) -> (GossipMessage, Array[@id.PeerId])
+pub fn GossipSub::receive(Self, GossipMessage) -> Bool
+pub fn GossipSub::subscribe(Self, String) -> Unit
+
+// Type aliases
+
+// Traits

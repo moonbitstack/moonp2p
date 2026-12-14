@@ -1,0 +1,48 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonp2p/swarm"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/mooncrdt/doc",
+  "moonbitstack/moonp2p/id",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct IdentifyInfo {
+  protocol_version : String
+  agent_version : String
+  listen_addrs : Array[@id.Multiaddr]
+  protocols : Array[String]
+}
+
+pub struct Swarm {
+  local_id : @id.PeerId
+  peers : Map[String, Array[@id.Multiaddr]]
+  state : @doc.DocCrdt
+}
+pub fn Swarm::add_peer_addr(Self, @id.PeerId, @id.Multiaddr, now_ms? : UInt64) -> Unit
+pub fn Swarm::apply_state_delta(Self, BytesView) -> Bool
+pub fn Swarm::export_state_delta(Self, Self) -> Bytes
+pub fn Swarm::get_synced_addr(Self, @id.PeerId) -> String?
+pub fn Swarm::new(@id.PeerId) -> Self
+pub fn Swarm::peer_count(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TransportKind {
+  Tcp
+  Quic
+  WebRtc
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait Transport {
+  fn kind(Self) -> TransportKind
+  fn can_dial(Self, @id.Multiaddr) -> Bool
+}

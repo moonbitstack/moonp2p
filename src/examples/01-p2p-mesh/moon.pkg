@@ -1,0 +1,6 @@
+import {
+  "moonbitstack/moonp2p",
+  "moonbitstack/moonp2p/mux",
+}
+
+pkgtype(kind: "executable")

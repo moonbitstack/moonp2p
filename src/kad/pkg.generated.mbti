@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonp2p/kad"
+
+import {
+  "moonbitstack/moonp2p/id",
+}
+
+// Values
+pub fn cmp_distance(BytesView, BytesView) -> Int32
+
+pub fn xor_distance(BytesView, BytesView) -> Bytes
+
+// Errors
+
+// Types and methods
+pub struct KadTable {
+  local_id : @id.PeerId
+  peers : Array[@id.PeerId]
+  records : Map[String, Bytes]
+}
+pub fn KadTable::add_peer(Self, @id.PeerId) -> Unit
+pub fn KadTable::closest_peers(Self, BytesView, Int32) -> Array[@id.PeerId]
+pub fn KadTable::get_record(Self, String) -> Bytes?
+pub fn KadTable::new(@id.PeerId) -> Self
+pub fn KadTable::put_record(Self, String, Bytes) -> Unit
+
+// Type aliases
+
+// Traits

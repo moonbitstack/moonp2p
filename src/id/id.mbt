@@ -1,0 +1,329 @@
+///|
+#derive(Eq, Debug)
+pub(all) suberror IdError {
+  InvalidPeerId(String)
+  InvalidMultiaddr(String)
+  CryptoFailed(String)
+}
+
+///|
+#derive(Eq, Compare, Hash, Debug)
+pub struct PeerId {
+  multihash : Bytes
+}
+
+///|
+pub struct Keypair {
+  priv_key : @ed25519.PrivateKey
+  pub_key : @ed25519.PublicKey
+}
+
+///|
+pub fn Keypair::from_seed(seed32 : BytesView) -> Keypair {
+  let priv_key = @ed25519.PrivateKey::of_secret(seed32)
+  let pub_key = priv_key.public()
+  { priv_key, pub_key, }
+}
+
+///|
+pub fn Keypair::peer_id(self : Keypair) -> PeerId {
+  let digest = @sha2.hash(self.pub_key.bytes()[:], kind=@sha2.Kind::Sha256)
+  let buf = Buffer()
+  buf.write_byte(b'\x12')
+  buf.write_byte(b'\x20')
+  buf.write_bytesview(digest[:])
+  { multihash: buf.to_bytes(), }
+}
+
+///|
+pub fn Keypair::sign(self : Keypair, msg : BytesView) -> Bytes {
+  self.priv_key.sign(msg)
+}
+
+///|
+pub fn Keypair::verify(
+  self : Keypair,
+  msg : BytesView,
+  sig : BytesView,
+) -> Bool {
+  self.pub_key.verify(msg, sig)
+}
+
+///|
+pub fn PeerId::to_base58(self : PeerId) -> String {
+  @base58.encode(self.multihash[:])
+}
+
+///|
+pub fn PeerId::from_base58(s : StringView) -> PeerId raise IdError {
+  let raw = @base58.decode(s) catch {
+    _ => raise InvalidPeerId("invalid base58 peer id")
+  }
+  if raw.length() != 34 || raw[0] != b'\x12' || raw[1] != b'\x20' {
+    raise InvalidPeerId("expected 34-byte sha256 multihash")
+  }
+  { multihash: raw, }
+}
+
+///|
+pub fn PeerId::bytes(self : PeerId) -> Bytes {
+  self.multihash
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) enum Protocol {
+  Ip4(@moonip.Addr)
+  Ip6(@moonip.Addr)
+  Tcp(Int32)
+  Udp(Int32)
+  QuicV1
+  Dns(String)
+  P2p(PeerId)
+}
+
+///|
+#derive(Eq, Debug)
+pub struct Multiaddr {
+  protocols : Array[Protocol]
+}
+
+///|
+fn parse_port(s : String) -> Int32 raise IdError {
+  if s.length() == 0 {
+    raise InvalidMultiaddr("empty port")
+  }
+  let mut acc = 0
+  for ch in s {
+    let code = ch.to_int()
+    if code < 48 || code > 57 {
+      raise InvalidMultiaddr("bad port digit")
+    }
+    acc = acc * 10 + (code - 48)
+    if acc > 65535 {
+      raise InvalidMultiaddr("port out of range")
+    }
+  }
+  acc
+}
+
+///|
+pub fn Multiaddr::parse(s : StringView) -> Multiaddr raise IdError {
+  let text = s.to_owned()
+  if !text.has_prefix("/") {
+    raise InvalidMultiaddr("multiaddr must start with /")
+  }
+  let parts : Array[String] = []
+  for seg in text[1:].split("/") {
+    parts.push(seg.to_owned())
+  }
+  let protos : Array[Protocol] = []
+  let mut i = 0
+  while i < parts.length() {
+    let tag = parts[i]
+    match tag {
+      "ip4" => {
+        if i + 1 >= parts.length() {
+          raise InvalidMultiaddr("missing ip4 address")
+        }
+        let addr = @moonip.Addr::parse(parts[i + 1][:]) catch {
+          _ => raise InvalidMultiaddr("bad ip4 address")
+        }
+        if !addr.is_v4() {
+          raise InvalidMultiaddr("expected ip4 address")
+        }
+        protos.push(Protocol::Ip4(addr))
+        i = i + 2
+      }
+      "ip6" => {
+        if i + 1 >= parts.length() {
+          raise InvalidMultiaddr("missing ip6 address")
+        }
+        let addr = @moonip.Addr::parse(parts[i + 1][:]) catch {
+          _ => raise InvalidMultiaddr("bad ip6 address")
+        }
+        if !addr.is_v6() {
+          raise InvalidMultiaddr("expected ip6 address")
+        }
+        protos.push(Protocol::Ip6(addr))
+        i = i + 2
+      }
+      "tcp" => {
+        if i + 1 >= parts.length() {
+          raise InvalidMultiaddr("missing tcp port")
+        }
+        let port = parse_port(parts[i + 1])
+        protos.push(Protocol::Tcp(port))
+        i = i + 2
+      }
+      "udp" => {
+        if i + 1 >= parts.length() {
+          raise InvalidMultiaddr("missing udp port")
+        }
+        let port = parse_port(parts[i + 1])
+        protos.push(Protocol::Udp(port))
+        i = i + 2
+      }
+      "quic-v1" => {
+        protos.push(Protocol::QuicV1)
+        i = i + 1
+      }
+      "dns" => {
+        if i + 1 >= parts.length() {
+          raise InvalidMultiaddr("missing dns host")
+        }
+        protos.push(Protocol::Dns(parts[i + 1]))
+        i = i + 2
+      }
+      "p2p" => {
+        if i + 1 >= parts.length() {
+          raise InvalidMultiaddr("missing peer id")
+        }
+        let pid = PeerId::from_base58(parts[i + 1][:])
+        protos.push(Protocol::P2p(pid))
+        i = i + 2
+      }
+      _ => raise InvalidMultiaddr("unsupported protocol: " + tag)
+    }
+  }
+  { protocols: protos, }
+}
+
+///|
+pub fn Multiaddr::to_string(self : Multiaddr) -> String {
+  let buf = StringBuilder()
+  for p in self.protocols {
+    match p {
+      Ip4(a) => buf.write_string("/ip4/" + a.to_string())
+      Ip6(a) => buf.write_string("/ip6/" + a.to_string())
+      Tcp(port) => buf.write_string("/tcp/" + port.to_string())
+      Udp(port) => buf.write_string("/udp/" + port.to_string())
+      QuicV1 => buf.write_string("/quic-v1")
+      Dns(h) => buf.write_string("/dns/" + h)
+      P2p(pid) => buf.write_string("/p2p/" + pid.to_base58())
+    }
+  }
+  buf.to_string()
+}
+
+///|
+pub fn Multiaddr::encode(self : Multiaddr) -> Bytes {
+  let buf = Buffer()
+  for p in self.protocols {
+    match p {
+      Ip4(a) => {
+        @leb128.write(buf, 4UL)
+        buf.write_bytesview(a.encode()[:])
+      }
+      Ip6(a) => {
+        @leb128.write(buf, 41UL)
+        buf.write_bytesview(a.encode()[:])
+      }
+      Tcp(port) => {
+        @leb128.write(buf, 6UL)
+        @fixed.write_u16(buf, port, order=@fixed.Order::Big)
+      }
+      Udp(port) => {
+        @leb128.write(buf, 273UL)
+        @fixed.write_u16(buf, port, order=@fixed.Order::Big)
+      }
+      QuicV1 => @leb128.write(buf, 461UL)
+      Dns(h) => {
+        @leb128.write(buf, 53UL)
+        let hb = @utf8.encode(h)
+        @leb128.write(buf, hb.length().to_uint64())
+        buf.write_bytesview(hb[:])
+      }
+      P2p(pid) => {
+        @leb128.write(buf, 421UL)
+        @leb128.write(buf, pid.multihash.length().to_uint64())
+        buf.write_bytesview(pid.multihash[:])
+      }
+    }
+  }
+  buf.to_bytes()
+}
+
+///|
+pub fn Multiaddr::decode(bs : BytesView) -> Multiaddr raise IdError {
+  let protos : Array[Protocol] = []
+  let mut pos = 0
+  while pos < bs.length() {
+    let (code, used) = @leb128.decode(bs, at=pos) catch {
+      _ => raise InvalidMultiaddr("bad protocol code")
+    }
+    pos = pos + used
+    match code {
+      4UL => {
+        if pos + 4 > bs.length() {
+          raise InvalidMultiaddr("truncated ip4")
+        }
+        let addr = @moonip.Addr::decode(bs[pos:pos + 4]) catch {
+          _ => raise InvalidMultiaddr("bad ip4 bytes")
+        }
+        protos.push(Protocol::Ip4(addr))
+        pos = pos + 4
+      }
+      41UL => {
+        if pos + 16 > bs.length() {
+          raise InvalidMultiaddr("truncated ip6")
+        }
+        let addr = @moonip.Addr::decode(bs[pos:pos + 16]) catch {
+          _ => raise InvalidMultiaddr("bad ip6 bytes")
+        }
+        protos.push(Protocol::Ip6(addr))
+        pos = pos + 16
+      }
+      6UL => {
+        let port = @fixed.read_u16(bs, at=pos, order=@fixed.Order::Big).unwrap_or(
+          -1,
+        )
+        if port < 0 {
+          raise InvalidMultiaddr("truncated tcp port")
+        }
+        protos.push(Protocol::Tcp(port))
+        pos = pos + 2
+      }
+      273UL => {
+        let port = @fixed.read_u16(bs, at=pos, order=@fixed.Order::Big).unwrap_or(
+          -1,
+        )
+        if port < 0 {
+          raise InvalidMultiaddr("truncated udp port")
+        }
+        protos.push(Protocol::Udp(port))
+        pos = pos + 2
+      }
+      461UL => protos.push(Protocol::QuicV1)
+      53UL => {
+        let (slen, su) = @leb128.decode(bs, at=pos) catch {
+          _ => raise InvalidMultiaddr("bad dns length")
+        }
+        pos = pos + su
+        let l = slen.to_int()
+        if pos + l > bs.length() {
+          raise InvalidMultiaddr("truncated dns host")
+        }
+        let host = @utf8.decode(bs[pos:pos + l]) catch {
+          _ => raise InvalidMultiaddr("bad dns utf8")
+        }
+        protos.push(Protocol::Dns(host))
+        pos = pos + l
+      }
+      421UL => {
+        let (plen, pu) = @leb128.decode(bs, at=pos) catch {
+          _ => raise InvalidMultiaddr("bad p2p length")
+        }
+        pos = pos + pu
+        let l = plen.to_int()
+        if pos + l > bs.length() {
+          raise InvalidMultiaddr("truncated p2p multihash")
+        }
+        protos.push(Protocol::P2p({ multihash: bs[pos:pos + l].to_owned(), }))
+        pos = pos + l
+      }
+      _ => raise InvalidMultiaddr("unknown multiaddr code")
+    }
+  }
+  { protocols: protos, }
+}
