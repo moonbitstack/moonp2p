@@ -6,9 +6,9 @@ pub fn law_gossip_mesh_bounds(Int32, Int32, Int32) -> Bool
 
 pub fn law_kad_bucket_bounds(Int32) -> Bool
 
-pub fn law_xor_self_zero(Int32) -> Bool
+pub fn law_metric_symmetric(Int32, Int32) -> Bool
 
-pub fn law_xor_symmetric(Int32, Int32) -> Bool
+pub fn law_peer_multihash_len(Int32) -> Bool
 
 pub fn law_yamux_header_len(Int32) -> Bool
 
