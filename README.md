@@ -12,3 +12,7 @@ test "readme_quick_start" {
   assert_eq(ma.protocols.length(), 3)
 }
 ```
+
+## Conformance
+
+- Kademlia XOR distance, Noise/Yamux framing, and GossipSub invariants proved in `src/laws` (`moon prove src/laws`) and checked via `scripts/verify_p2p_ref.py`.
