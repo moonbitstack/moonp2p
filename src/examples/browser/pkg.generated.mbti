@@ -1,0 +1,47 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonp2p/examples/browser"
+
+// Values
+pub fn decode_multiaddr(String) -> String
+
+pub fn gossip_create(String, String) -> String
+
+pub fn gossip_deliver(String, String) -> String
+
+pub fn gossip_graft(String, String, String) -> String
+
+pub fn gossip_prune(String, String, String) -> String
+
+pub fn gossip_publish(String, String, String) -> String
+
+pub fn gossip_subscribe(String, String) -> String
+
+pub fn kad_add(String, String) -> String
+
+pub fn kad_create(String, String) -> String
+
+pub fn kad_put(String, String, String) -> String
+
+pub fn kad_query(String, String, Int32) -> String
+
+pub fn noise_demo(String, String, String) -> String
+
+pub fn parse_multiaddr(String) -> String
+
+pub fn peer_from_base58(String) -> String
+
+pub fn peer_from_seed(String) -> String
+
+pub fn sign_verify(String, String) -> String
+
+pub fn swarm_demo(String, String, String) -> String
+
+pub fn yamux_demo(String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
