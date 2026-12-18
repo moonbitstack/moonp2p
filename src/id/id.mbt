@@ -1,4 +1,5 @@
 ///|
+/// Errors raised while decoding peer ids, multiaddrs, or identities.
 #derive(Eq, Debug)
 pub(all) suberror IdError {
   InvalidPeerId(String)
@@ -7,18 +8,21 @@ pub(all) suberror IdError {
 }
 
 ///|
+/// SHA-256 multihash peer identity: 34 bytes, rendered as base58btc.
 #derive(Eq, Compare, Hash, Debug)
 pub struct PeerId {
   multihash : Bytes
 }
 
 ///|
+/// Ed25519 keypair used to derive a PeerId and sign messages.
 pub struct Keypair {
   priv_key : @ed25519.PrivateKey
   pub_key : @ed25519.PublicKey
 }
 
 ///|
+/// Build a keypair from a 32-byte seed.
 pub fn Keypair::from_seed(seed32 : BytesView) -> Keypair {
   let priv_key = @ed25519.PrivateKey::of_secret(seed32)
   let pub_key = priv_key.public()
@@ -26,6 +30,7 @@ pub fn Keypair::from_seed(seed32 : BytesView) -> Keypair {
 }
 
 ///|
+/// Derive the SHA-256 multihash PeerId of the public key.
 pub fn Keypair::peer_id(self : Keypair) -> PeerId {
   let digest = @sha2.hash(self.pub_key.bytes()[:], kind=@sha2.Kind::Sha256)
   let buf = Buffer()
@@ -36,11 +41,13 @@ pub fn Keypair::peer_id(self : Keypair) -> PeerId {
 }
 
 ///|
+/// Sign a message with the private key.
 pub fn Keypair::sign(self : Keypair, msg : BytesView) -> Bytes {
   self.priv_key.sign(msg)
 }
 
 ///|
+/// Verify a signature against the public key.
 pub fn Keypair::verify(
   self : Keypair,
   msg : BytesView,
@@ -50,11 +57,13 @@ pub fn Keypair::verify(
 }
 
 ///|
+/// Encode the multihash as a base58btc string.
 pub fn PeerId::to_base58(self : PeerId) -> String {
   @base58.encode(self.multihash[:])
 }
 
 ///|
+/// Decode a 34-byte SHA-256 multihash from base58btc, raising IdError otherwise.
 pub fn PeerId::from_base58(s : StringView) -> PeerId raise IdError {
   let raw = @base58.decode(s) catch {
     _ => raise InvalidPeerId("invalid base58 peer id")
@@ -66,11 +75,13 @@ pub fn PeerId::from_base58(s : StringView) -> PeerId raise IdError {
 }
 
 ///|
+/// Return the raw multihash bytes: 0x12 0x20 followed by the 32-byte digest.
 pub fn PeerId::bytes(self : PeerId) -> Bytes {
   self.multihash
 }
 
 ///|
+/// One protocol segment of a multiaddr.
 #derive(Eq, Debug)
 pub(all) enum Protocol {
   Ip4(@moonip.Addr)
@@ -83,6 +94,7 @@ pub(all) enum Protocol {
 }
 
 ///|
+/// Ordered list of multiaddr protocol segments.
 #derive(Eq, Debug)
 pub struct Multiaddr {
   protocols : Array[Protocol]
@@ -108,6 +120,7 @@ fn parse_port(s : String) -> Int32 raise IdError {
 }
 
 ///|
+/// Parse slash-delimited text such as /ip4/127.0.0.1/tcp/4001/p2p/<peer>.
 pub fn Multiaddr::parse(s : StringView) -> Multiaddr raise IdError {
   let text = s.to_owned()
   if !text.has_prefix("/") {
@@ -190,6 +203,7 @@ pub fn Multiaddr::parse(s : StringView) -> Multiaddr raise IdError {
 }
 
 ///|
+/// Format the multiaddr as canonical slash-delimited text.
 pub fn Multiaddr::to_string(self : Multiaddr) -> String {
   let buf = StringBuilder()
   for p in self.protocols {
@@ -207,6 +221,7 @@ pub fn Multiaddr::to_string(self : Multiaddr) -> String {
 }
 
 ///|
+/// Encode the protocols into compact binary multiaddr wire bytes.
 pub fn Multiaddr::encode(self : Multiaddr) -> Bytes {
   let buf = Buffer()
   for p in self.protocols {
@@ -245,6 +260,7 @@ pub fn Multiaddr::encode(self : Multiaddr) -> Bytes {
 }
 
 ///|
+/// Decode binary multiaddr wire bytes back into a Multiaddr.
 pub fn Multiaddr::decode(bs : BytesView) -> Multiaddr raise IdError {
   let protos : Array[Protocol] = []
   let mut pos = 0

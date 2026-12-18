@@ -1,4 +1,5 @@
 ///|
+/// Errors from Yamux framing and Noise session handling.
 #derive(Eq, Debug)
 pub(all) suberror MuxError {
   InvalidFrame(String)
@@ -6,6 +7,7 @@ pub(all) suberror MuxError {
 }
 
 ///|
+/// Yamux frame types.
 #derive(Eq, Debug)
 pub(all) enum YamuxType {
   Data
@@ -15,6 +17,7 @@ pub(all) enum YamuxType {
 }
 
 ///|
+/// Yamux v0 frame with a 12-byte header and payload.
 #derive(Eq, Debug)
 pub(all) struct YamuxFrame {
   version : Int32
@@ -25,6 +28,7 @@ pub(all) struct YamuxFrame {
 }
 
 ///|
+/// Encode a Yamux frame into binary wire bytes.
 pub fn encode_yamux(frame : YamuxFrame) -> Bytes {
   let buf = Buffer()
   buf.write_byte(frame.version.to_byte())
@@ -47,6 +51,7 @@ pub fn encode_yamux(frame : YamuxFrame) -> Bytes {
 }
 
 ///|
+/// Decode and validate a Yamux frame from bytes.
 pub fn decode_yamux(bs : BytesView) -> YamuxFrame raise MuxError {
   if bs.length() < 12 {
     raise InvalidFrame("yamux header < 12 bytes")
@@ -79,6 +84,7 @@ pub fn decode_yamux(bs : BytesView) -> YamuxFrame raise MuxError {
 }
 
 ///|
+/// ChaCha20-Poly1305 session keyed by an X25519 shared secret.
 pub struct NoiseSession {
   cipher : @chachapoly.ChaChaPoly
   mut tx_nonce : UInt64
@@ -97,6 +103,7 @@ fn make_nonce(counter : UInt64) -> Bytes {
 }
 
 ///|
+/// Derive a Noise XX session from a local private and remote public X25519 key.
 pub fn NoiseSession::handshake_xx(
   local_ephemeral_priv : BytesView,
   remote_ephemeral_pub : BytesView,
@@ -112,6 +119,7 @@ pub fn NoiseSession::handshake_xx(
 }
 
 ///|
+/// Encrypt a plaintext with the next outgoing nonce.
 pub fn NoiseSession::encrypt(self : NoiseSession, plain : BytesView) -> Bytes {
   let nonce = make_nonce(self.tx_nonce)
   self.tx_nonce = self.tx_nonce + 1UL
@@ -119,6 +127,7 @@ pub fn NoiseSession::encrypt(self : NoiseSession, plain : BytesView) -> Bytes {
 }
 
 ///|
+/// Decrypt a ciphertext with the next incoming nonce.
 pub fn NoiseSession::decrypt(
   self : NoiseSession,
   cipher_bytes : BytesView,
@@ -131,6 +140,7 @@ pub fn NoiseSession::decrypt(
 }
 
 ///|
+/// Derive the X25519 public key of a 32-byte private key.
 pub fn x25519_public(priv_bytes : BytesView) -> Bytes raise MuxError {
   @x25519.public(priv_bytes) catch {
     _ => raise NoiseError("x25519 public key failed")
