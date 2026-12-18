@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonp2p — Playground</title>
+<meta name="description" content="Live browser demos of moonp2p: PeerId and Multiaddr, Kademlia routing table, GossipSub mesh, Yamux, Noise XX and Swarm CRDT.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cstyle%3E.i%7Bfill%3A%231e2b58%7D.h%7Bfill%3A%23e1572f%7D.c%7Bfill%3A%2317595c%7D%40media%28prefers-color-scheme%3Adark%29%7B.i%7Bfill%3A%23f4f1e4%7D.c%7Bfill%3A%235fff8f%7D%7D%3C%2Fstyle%3E%3Cpath%20class%3D%27h%27%20d%3D%27M8%208H26.62V13.33H13.33V23.94H8Z%27%2F%3E%3Cpath%20class%3D%27i%27%20d%3D%27M37.31%2013.28A7.97%207.97%200%201%201%2053.25%2013.28A7.97%207.97%200%201%201%2037.31%2013.28Z%20M42.61%2013.28A2.67%202.67%200%201%200%2047.95%2013.28A2.67%202.67%200%201%200%2042.61%2013.28Z%27%20fill-rule%3D%27evenodd%27%2F%3E%3Cpath%20class%3D%27i%27%20d%3D%27M10.69%2034.65A7.97%207.97%200%201%201%2026.63%2034.65A7.97%207.97%200%201%201%2010.69%2034.65Z%20M15.99%2034.65A2.67%202.67%200%201%200%2021.33%2034.65A2.67%202.67%200%201%200%2015.99%2034.65Z%27%20fill-rule%3D%27evenodd%27%2F%3E%3Cpath%20class%3D%27i%27%20d%3D%27M34.69%2034.62A10.62%2010.62%200%200%201%2055.93%2034.62H50.62A5.31%205.31%200%200%200%2040%2034.62Z%27%20fill-rule%3D%27evenodd%27%2F%3E%3Cpath%20class%3D%27i%27%20d%3D%27M8.01%2055.94A10.62%2010.62%200%200%201%2029.25%2055.94H23.94A5.31%205.31%200%200%200%2013.32%2055.94Z%27%20fill-rule%3D%27evenodd%27%2F%3E%3Cpath%20class%3D%27c%27%20d%3D%27M50.61%2040H55.94V55.94H37.31V50.61H50.61Z%27%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/stats.js"></script>
+<script src="assets/site.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html" aria-label="moonp2p home">
+      <svg class="logo-svg" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true" focusable="false"><path class="h" d="M8 8H26.62V13.33H13.33V23.94H8Z"/><path class="i" d="M37.31 13.28A7.97 7.97 0 1 1 53.25 13.28A7.97 7.97 0 1 1 37.31 13.28Z M42.61 13.28A2.67 2.67 0 1 0 47.95 13.28A2.67 2.67 0 1 0 42.61 13.28Z" fill-rule="evenodd"/><path class="i" d="M10.69 34.65A7.97 7.97 0 1 1 26.63 34.65A7.97 7.97 0 1 1 10.69 34.65Z M15.99 34.65A2.67 2.67 0 1 0 21.33 34.65A2.67 2.67 0 1 0 15.99 34.65Z" fill-rule="evenodd"/><path class="i" d="M34.69 34.62A10.62 10.62 0 0 1 55.93 34.62H50.62A5.31 5.31 0 0 0 40 34.62Z" fill-rule="evenodd"/><path class="i" d="M8.01 55.94A10.62 10.62 0 0 1 29.25 55.94H23.94A5.31 5.31 0 0 0 13.32 55.94Z" fill-rule="evenodd"/><path class="c" d="M50.61 40H55.94V55.94H37.31V50.61H50.61Z"/></svg>
+      <span>moonp2p<small data-i18n="brand.sub">Network neighborhood</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html"><span data-i18n="nav.overview">Overview</span></a>
+      <a href="guide.html"><span data-i18n="nav.guide">Guide</span></a>
+      <a href="api.html"><span data-i18n="nav.api">API</span></a>
+      <a class="active" aria-current="page" href="playground.html"><span data-i18n="nav.playground">Playground</span></a>
+      <a href="https://github.com/moonbitstack/moonp2p" target="_blank" rel="noopener"><span data-i18n="nav.github">GitHub</span></a>
+    </nav>
+    <div class="top-ctrls">
+      <button class="win-btn mini" id="displayBtn" type="button" aria-haspopup="dialog" aria-controls="displayDialog"><span data-i18n="ctrl.display">Display</span> · <span id="displayReadout">AUTO</span></button>
+      <button class="win-btn mini" id="monoBtn" type="button" aria-pressed="false" title="Black &amp; white mode"><span data-i18n="ctrl.bw">B&amp;W</span></button>
+      <button class="win-btn mini" id="langBtn" type="button" aria-label="Language">中文</button>
+      <a class="win-btn mini gh" href="https://github.com/moonbitstack/moonp2p" target="_blank" rel="noopener" aria-label="GitHub repository">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="content">
+<section class="page-head">
+  <span class="kicker"><b data-i18n="pg.kicker">Playground</b> / <span data-i18n="pg.kickerB">compiled engine</span></span>
+  <h1 data-i18n-html="pg.title">Run it for real, <em>in the browser.</em></h1>
+  <p data-i18n="pg.lede">Everything on this page is produced by the JS engine built from the same MoonBit sources (<code>src/examples/browser/</code> → <code>docs/engine/moonp2p.js</code>). No hand-written stand-ins, no hard-coded samples: change a seed or a port and the output follows.</p>
+  <p style="margin-top:10px"><span class="engine-state" id="engineState"><i aria-hidden="true"></i><span id="engineText" data-i18n="pg.engine">Engine live · compiled</span></span></p>
+</section>
+
+<div class="pg-grid">
+  <article class="window pg-panel" id="idPanel" aria-labelledby="idTitle">
+    <div class="win-bar">
+      <span class="win-title">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="8" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 11 H8 M6 9 V11" stroke="currentColor" stroke-width="1.2"/></svg>
+        IDENTITY.EXE — PeerId &amp; Multiaddr
+      </span>
+      <span class="win-ctrl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+    </div>
+    <div class="win-body">
+      <h2 id="idTitle" data-i18n="pg.id.h">Identity &amp; addresses</h2>
+      <div class="sub" data-i18n="pg.id.sub">PeerId · Multiaddr · wire bytes</div>
+      <p class="help" data-i18n="pg.id.help">A seed is 64 hex characters (32 bytes). Derive a PeerId, assemble a Multiaddr, and see how many bytes it encodes to.</p>
+      <div class="form-row">
+        <div class="form-col grow"><label for="seedInput" data-i18n="pg.seed">Seed (hex)</label><input class="field" id="seedInput" type="text" spellcheck="false" autocomplete="off" value="0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20"></div>
+        <button class="win-btn" id="deriveBtn" type="button" data-i18n="pg.derive">Derive PeerId</button>
+      </div>
+      <div class="form-row">
+        <div class="form-col narrow"><label for="maTransport" data-i18n="pg.transport">Transport</label>
+          <select class="field" id="maTransport"><option value="tcp">/tcp</option><option value="udp-quic">/udp/quic-v1</option><option value="quic-v1">/quic-v1</option></select></div>
+        <div class="form-col"><label for="maHost" data-i18n="pg.host">Host</label><input class="field" id="maHost" type="text" spellcheck="false" value="127.0.0.1"></div>
+        <div class="form-col narrow"><label for="maPort" data-i18n="pg.port">Port</label><input class="field" id="maPort" type="text" inputmode="numeric" value="4001"></div>
+        <label class="check-row" style="padding-bottom:6px"><input type="checkbox" id="maPeer" checked><span data-i18n="pg.withPeer">with /p2p</span></label>
+        <button class="win-btn" id="buildBtn" type="button" data-i18n="pg.build">Parse &amp; encode</button>
+      </div>
+      <div class="preset-row" aria-label="Presets">
+        <button type="button" data-preset="tcp">/ip4 · tcp · p2p</button>
+        <button type="button" data-preset="dns">/dns4 · tcp</button>
+        <button type="button" data-preset="quic">/ip6 · udp · quic-v1</button>
+      </div>
+      <div class="form-row">
+        <div class="form-col grow"><label for="parseInput" data-i18n="pg.parseLabel">Parse a raw multiaddr</label><input class="field" id="parseInput" type="text" spellcheck="false" value="/ip4/127.0.0.1/tcp/4001"></div>
+        <button class="win-btn" id="parseBtn" type="button" data-i18n="pg.parseBtn">Parse</button>
+      </div>
+      <div class="pg-out" id="idOut" aria-live="polite"><span class="ln">C://PLAYGROUND&gt; <span class="k">booting engine…</span></span></div>
+    </div>
+  </article>
+
+  <article class="window pg-panel" id="kadPanel" aria-labelledby="kadTitle">
+    <div class="win-bar">
+      <span class="win-title">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="8" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 11 H8 M6 9 V11" stroke="currentColor" stroke-width="1.2"/></svg>
+        KAD.EXE — routing table
+      </span>
+      <span class="win-ctrl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+    </div>
+    <div class="win-body">
+      <h2 id="kadTitle" data-i18n="pg.kad.h">Kademlia routing table</h2>
+      <div class="sub" data-i18n="pg.kad.sub">bucket index · closest peers · records</div>
+      <p class="help" data-i18n="pg.kad.help">The local node holds a table. Add neighbours one by one; the engine reports which bucket each lands in (leading zero bits of the XOR with the local id). A query sorts by distance to the target PeerId.</p>
+      <div class="form-row">
+        <div class="form-col grow"><label for="kadSeed" data-i18n="pg.kad.local">Local seed (hex)</label><input class="field" id="kadSeed" type="text" spellcheck="false" value="0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20"></div>
+        <button class="win-btn" id="kadReset" type="button" data-i18n="pg.kad.reset">Reset table</button>
+        <button class="win-btn primary" id="kadAdd" type="button" data-i18n="pg.kad.add">Add next peer</button>
+      </div>
+      <div class="form-row">
+        <div class="form-col grow"><label for="kadTarget" data-i18n="pg.kad.target">Target seed (hex)</label><input class="field" id="kadTarget" type="text" spellcheck="false" value="2122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f40"></div>
+        <div class="form-col narrow"><label for="kadK" data-i18n="pg.kad.k">k</label><input class="field" id="kadK" type="text" inputmode="numeric" value="3"></div>
+        <button class="win-btn" id="kadQuery" type="button" data-i18n="pg.kad.query">Query closest k</button>
+      </div>
+      <div class="form-row">
+        <div class="form-col"><label for="kadKey" data-i18n="pg.kad.recKey">Record key</label><input class="field" id="kadKey" type="text" spellcheck="false" value="/blk/1"></div>
+        <div class="form-col"><label for="kadVal" data-i18n="pg.kad.recVal">Record value</label><input class="field" id="kadVal" type="text" value="v1"></div>
+        <button class="win-btn" id="kadPut" type="button" data-i18n="pg.kad.put">Put record</button>
+      </div>
+      <div class="pg-out" id="kadOut" aria-live="polite" style="min-height:74px"><span class="ln">C://PLAYGROUND&gt; <span class="k">kad table empty</span></span></div>
+      <div class="kad-scroll">
+        <table class="kad-table" id="kadTable" aria-live="polite">
+          <thead><tr><th>#</th><th data-i18n="pg.kad.peer">Peer</th><th data-i18n="pg.kad.bucket">Bucket</th><th data-i18n="pg.kad.dist">XOR distance to target</th><th data-i18n="pg.kad.rank">Closest</th></tr></thead>
+          <tbody><tr><td colspan="5" class="empty" data-i18n="pg.kad.empty">Table is empty — add a peer.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+
+  <article class="window pg-panel wide" id="gossipPanel" aria-labelledby="gsTitle">
+    <div class="win-bar">
+      <span class="win-title">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="8" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 11 H8 M6 9 V11" stroke="currentColor" stroke-width="1.2"/></svg>
+        GOSSIP.EXE — mesh flood
+      </span>
+      <span class="win-ctrl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+    </div>
+    <div class="win-body">
+      <h2 id="gsTitle" data-i18n="pg.gs.h">GossipSub mesh</h2>
+      <div class="sub" data-i18n="pg.gs.sub">5 nodes · topic blocks</div>
+      <p class="help" data-i18n="pg.gs.help">Five nodes subscribe to one topic and form a ring-plus-chord mesh. Pick a publisher; the engine returns its mesh targets. Deliver to each, then publish again to watch receive() drop the duplicate id.</p>
+      <div class="form-row">
+        <div class="form-col narrow"><label for="gsTopic" data-i18n="pg.gs.topic">Topic</label><input class="field" id="gsTopic" type="text" value="blocks"></div>
+        <div class="form-col"><label for="gsData" data-i18n="pg.gs.data">Payload</label><input class="field" id="gsData" type="text" value="blk0"></div>
+        <button class="win-btn primary" id="gsPublish" type="button" data-i18n="pg.gs.publish">Publish message</button>
+        <button class="win-btn" id="gsDup" type="button" data-i18n="pg.gs.dup">Send duplicate</button>
+        <button class="win-btn" id="gsReset" type="button" data-i18n="pg.gs.reset">Reset mesh</button>
+      </div>
+      <div class="node-grid" id="gsNodes" aria-label="GossipSub nodes"></div>
+      <div class="mesh-wrap">
+        <svg class="mesh-svg" id="gsMesh" viewBox="0 0 260 260" role="img" aria-label="GossipSub mesh topology">
+          <text x="14" y="18">GOSSIPSUB v1.1 // TOPIC: BLOCKS</text>
+        </svg>
+        <div class="pg-out gossip-log" id="gsLog" aria-live="polite"><span class="ln">C://PLAYGROUND&gt; <span class="k">mesh ready</span></span></div>
+      </div>
+    </div>
+    <div class="win-status"><span>GOSSIP.EXE</span><span class="grow">SUBSCRIBE · GRAFT · PUBLISH · RECEIVE</span><span>5 PEERS</span></div>
+  </article>
+</div>
+
+<section class="page-head" id="extra" style="padding:36px 0 14px">
+  <span class="kicker"><b data-i18n="pg.extra.h">More from the engine</b> / YAMUX · NOISE XX · SWARM</span>
+  <p data-i18n="pg.extra.sub" style="margin-top:10px">Yamux frames, Noise XX sessions and Swarm CRDT deltas, wrapped in the same compiled module.</p>
+</section>
+<div class="extra-grid">
+  <article class="window pg-panel" aria-labelledby="yxTitle">
+    <div class="win-bar"><span class="win-title">YAMUX.EXE — frame codec</span><span class="win-ctrl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+    <div class="win-body">
+      <h2 id="yxTitle" data-i18n="pg.yamux.h">Yamux frame (stream 3 · Data)</h2>
+      <p class="help" data-i18n="pg.yamux.p">Wrap a string in a 12-byte header plus payload, encode it, then decode the bytes and compare.</p>
+      <div class="form-row">
+        <div class="form-col grow"><label for="yxPayload" data-i18n="pg.yamux.payload">Payload</label><input class="field" id="yxPayload" type="text" value="ping!"></div>
+        <button class="win-btn" id="yxRun" type="button" data-i18n="pg.yamux.run">Encode &amp; decode</button>
+      </div>
+      <div class="pg-out" id="yxOut" aria-live="polite" style="min-height:84px"><span class="ln">C://PLAYGROUND&gt; <span class="k">waiting</span></span></div>
+    </div>
+  </article>
+  <article class="window pg-panel" aria-labelledby="nsTitle">
+    <div class="win-bar"><span class="win-title">NOISE.EXE — XX handshake</span><span class="win-ctrl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+    <div class="win-body">
+      <h2 id="nsTitle" data-i18n="pg.noise.h">Noise XX encrypted session</h2>
+      <p class="help" data-i18n="pg.noise.p">Derive both sides from 32-byte keys, encrypt one message, let the peer decrypt it and compare the plaintext.</p>
+      <div class="form-row">
+        <div class="form-col grow"><label for="nsMsg" data-i18n="pg.noise.msg">Plaintext</label><input class="field" id="nsMsg" type="text" value="mesh-ready"></div>
+        <button class="win-btn" id="nsRun" type="button" data-i18n="pg.noise.run">Handshake &amp; encrypt</button>
+      </div>
+      <div class="pg-out" id="nsOut" aria-live="polite" style="min-height:84px"><span class="ln">C://PLAYGROUND&gt; <span class="k">waiting</span></span></div>
+    </div>
+  </article>
+  <article class="window pg-panel" aria-labelledby="swTitle" style="grid-column:1/-1">
+    <div class="win-bar"><span class="win-title">SWARM.EXE — CRDT delta</span><span class="win-ctrl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+    <div class="win-body">
+      <h2 id="swTitle" data-i18n="pg.swarm.h">Swarm CRDT sync</h2>
+      <p class="help" data-i18n="pg.swarm.p">Record one peer address on the local Swarm, export a delta, apply it on the other node and read the synced address back.</p>
+      <div class="form-row">
+        <div class="form-col grow"><label for="swAddr" data-i18n="pg.swarm.addr">Address</label><input class="field" id="swAddr" type="text" spellcheck="false" value="/ip4/10.0.0.5/tcp/4001"></div>
+        <button class="win-btn" id="swRun" type="button" data-i18n="pg.swarm.run">Export &amp; apply delta</button>
+      </div>
+      <div class="pg-out" id="swOut" aria-live="polite" style="min-height:84px"><span class="ln">C://PLAYGROUND&gt; <span class="k">waiting</span></span></div>
+    </div>
+  </article>
+</div>
+
+</main>
+<footer class="taskbar">
+  <div class="taskbar-in">
+    <a class="start-btn" href="index.html">
+      <svg class="logo-svg" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true" focusable="false"><path class="h" d="M8 8H26.62V13.33H13.33V23.94H8Z"/><path class="i" d="M37.31 13.28A7.97 7.97 0 1 1 53.25 13.28A7.97 7.97 0 1 1 37.31 13.28Z M42.61 13.28A2.67 2.67 0 1 0 47.95 13.28A2.67 2.67 0 1 0 42.61 13.28Z" fill-rule="evenodd"/><path class="i" d="M10.69 34.65A7.97 7.97 0 1 1 26.63 34.65A7.97 7.97 0 1 1 10.69 34.65Z M15.99 34.65A2.67 2.67 0 1 0 21.33 34.65A2.67 2.67 0 1 0 15.99 34.65Z" fill-rule="evenodd"/><path class="i" d="M34.69 34.62A10.62 10.62 0 0 1 55.93 34.62H50.62A5.31 5.31 0 0 0 40 34.62Z" fill-rule="evenodd"/><path class="i" d="M8.01 55.94A10.62 10.62 0 0 1 29.25 55.94H23.94A5.31 5.31 0 0 0 13.32 55.94Z" fill-rule="evenodd"/><path class="c" d="M50.61 40H55.94V55.94H37.31V50.61H50.61Z"/></svg>
+      <span>moonp2p</span>
+    </a>
+    <span class="slug" aria-hidden="true"></span>
+    <a class="task-btn" href="index.html">MOONP2P.EXE</a>
+    <a class="task-btn" href="guide.html">GUIDE</a>
+    <a class="task-btn" href="api.html">API</a>
+    <a class="task-btn" class="active" href="playground.html">PLAYGROUND</a>
+    <a class="task-btn" href="https://github.com/moonbitstack/moonp2p" target="_blank" rel="noopener">GitHub</a>
+    <span class="tray">
+      <i aria-hidden="true"></i><span data-i18n="tray.link">LINK</span>
+      <span class="tray-clock">--:--</span>
+      <span class="egg-slot" title="Glyph Two — easter egg"><svg class="egg-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 4H31.94V24.75H4ZM8.8 8.8H27.14V19.95H8.8Z" fill="currentColor" fill-rule="evenodd"/><path d="M32 32H59.94V52.75H32ZM36.8 36.8H55.14V47.95H36.8Z" fill="currentColor" fill-rule="evenodd"/><path d="M46.38 4H59.94V17.5H55.14V8.8H46.38Z" fill="currentColor" fill-rule="evenodd"/><path d="M4 39.19H8.8V47.95H17.56V52.75H4Z" fill="currentColor" fill-rule="evenodd"/><rect x="12" y="27.19" width="11.94" height="4.75" fill="currentColor"/><rect x="40" y="55.19" width="11.94" height="4.75" fill="currentColor"/><rect x="36.82" y="4" width="4.75" height="4.75" fill="currentColor"/><rect x="55.19" y="22.4" width="4.75" height="4.75" fill="currentColor"/><rect x="4" y="29.6" width="4.75" height="4.75" fill="currentColor"/><rect x="22.38" y="48" width="4.75" height="4.75" fill="currentColor"/></svg></span>
+    </span>
+    <div class="foot-note"><span data-i18n="foot.note">moonp2p · Apache-2.0 · moonbitstack/moonp2p</span></div>
+  </div>
+</footer>
+
+<div class="dialog" id="displayDialog" role="dialog" aria-modal="true" aria-labelledby="dispTitle">
+  <div class="window dialog-win">
+    <div class="win-bar">
+      <span class="win-title" id="dispTitle">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 11h4M6 9v2" stroke="currentColor" stroke-width="1.2"/></svg>
+        <span data-i18n="disp.title">Display properties</span>
+      </span>
+      <button class="win-btn mini" type="button" data-close-dialog aria-label="Close">×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-group">
+        <h3 data-i18n="disp.appearance">Appearance</h3>
+        <label class="radio-row"><input type="radio" name="themeMode" value="system" checked><span data-i18n="disp.system">Follow system</span><small data-i18n="disp.systemHint">Dark when the OS is dark</small></label>
+        <label class="radio-row"><input type="radio" name="themeMode" value="light"><span data-i18n="disp.light">Daylight (light)</span><small data-i18n="disp.lightHint">Beige panels · teal desk</small></label>
+        <label class="radio-row"><input type="radio" name="themeMode" value="dark"><span data-i18n="disp.dark">CRT (dark)</span><small data-i18n="disp.darkHint">Night room · phosphor terminal</small></label>
+        <label class="radio-row"><input type="radio" name="themeMode" value="scheduled"><span data-i18n="disp.scheduled">Scheduled · 07:00–19:00</span><small data-i18n="disp.scheduledHint">Day/night by the time zone below</small></label>
+      </div>
+      <div class="dialog-group">
+        <label class="check-row"><input type="checkbox" id="dispMono"><span data-i18n="disp.mono">Black &amp; white (1-bit)</span><small data-i18n="disp.monoHint">Monochrome palette</small></label>
+        <label class="form-col" for="dispTz"><span data-i18n="disp.tz">IANA time zone</span>
+          <input class="field" id="dispTz" name="tz" type="text" autocomplete="off" spellcheck="false" placeholder="Asia/Shanghai" list="tzList">
+          <datalist id="tzList">
+            <option value="UTC"></option><option value="Asia/Shanghai"></option><option value="Asia/Tokyo"></option><option value="Europe/London"></option><option value="America/New_York"></option><option value="America/Los_Angeles"></option>
+          </datalist>
+        </label>
+        <p class="hint" data-i18n="disp.tzHint">The scheduled mode and the taskbar clock use this zone. Defaults to the browser's zone.</p>
+      </div>
+      <div class="dialog-foot">
+        <span class="status" id="dispStatus"></span>
+        <button class="win-btn" type="button" data-close-dialog data-i18n="disp.close">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+const SEED_A = "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20", SEED_B = "2122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f40";
+const $ = (id) => document.getElementById(id);
+const t = (k, f) => (window.MoonSite ? window.MoonSite.t(k, f) : f);
+let api = null;
+
+function putLines(el, rows){
+  el.innerHTML = rows.map(([text, cls]) => `<span class="ln ${cls || ""}">${escapeHtml(text)}</span>`).join("");
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function logLine(cls, text){ return [text, cls]; }
+function seedFor(i){
+  let s = "";
+  for (let j = 0; j < 32; j++) s += ((i * 37 + j * 7 + 11) & 0xff).toString(16).padStart(2, "0");
+  return s;
+}
+
+/* ---------- identity & multiaddr ---------- */
+let currentPid = "";
+function derive(){
+  const out = [];
+  const seed = $("seedInput").value.trim();
+  const res = JSON.parse(api.moonp2p_peer_from_seed(seed));
+  if (!res.ok){ out.push(logLine("err", "error: " + res.error)); putLines($("idOut"), out); return false; }
+  currentPid = res.peerId;
+  out.push(logLine("", "C:\\PLAYGROUND> derive " + seed.slice(0, 12) + "…"));
+  out.push(logLine("ok", "peer_id     " + res.peerId));
+  out.push(logLine("", "multihash   " + res.multihashHex + " (" + res.multihashBytes + " B)"));
+  putLines($("idOut"), out);
+  return true;
+}
+function buildAddr(){
+  if (!currentPid) derive();
+  const tr = $("maTransport").value;
+  const host = $("maHost").value.trim();
+  const port = $("maPort").value.trim();
+  const withPeer = $("maPeer").checked && currentPid;
+  let text = "";
+  if (tr === "udp-quic") text = `/ip4/${host}/udp/${port}/quic-v1`;
+  else if (tr === "quic-v1") text = `/ip4/${host}/quic-v1`;
+  else text = `/ip4/${host}/tcp/${port}`;
+  if (tr === "quic-v1" && /:/.test(host)) text = `/ip6/${host}/quic-v1`;
+  if (tr === "udp-quic" && /:/.test(host)) text = `/ip6/${host}/udp/${port}/quic-v1`;
+  if (withPeer) text += "/p2p/" + currentPid;
+  const res = JSON.parse(api.moonp2p_parse_multiaddr(text));
+  const out = [];
+  out.push(logLine("", "C:\\PLAYGROUND> parse " + text));
+  if (!res.ok){ out.push(logLine("err", "error: " + res.error)); putLines($("idOut"), out); return; }
+  const back = JSON.parse(api.moonp2p_decode_multiaddr(res.wireHex));
+  out.push(logLine("ok", "canonical   " + res.text));
+  out.push(logLine("", "wire        " + res.wireBytes + " bytes"));
+  out.push(logLine("", "hex         " + res.wireHex));
+  out.push(logLine(back.ok && back.text === res.text ? "ok" : "err", "decode      " + (back.ok ? back.text : back.error)));
+  putLines($("idOut"), out);
+  $("parseInput").value = text;
+}
+
+/* ---------- Kademlia ---------- */
+const kadPeers = [];
+let kadNext = 0;
+function kadLog(text, cls){ return [text, cls]; }
+function kadRekey(){
+  kadPeers.length = 0;
+  let n = 0;
+  const pool = [SEED_B, seedFor(31), seedFor(47), seedFor(63), seedFor(79), seedFor(95), seedFor(111), seedFor(127)];
+  kadPeers.push(...pool);
+}
+function kadReset(){
+  const r = JSON.parse(api.moonp2p_kad_create("k", $("kadSeed").value.trim()));
+  kadRekey(); kadNext = 0;
+  const out = [];
+  if (!r.ok){ out.push(["error: " + r.error, "err"]); }
+  else { out.push(["C:\\PLAYGROUND> kad_create local " + r.peerId, ""], ["table cleared", "ok"]); }
+  putLines($("kadOut"), out);
+  renderKadRows([]);
+}
+function kadQuery(showLog){
+  const q = JSON.parse(api.moonp2p_kad_query("k", $("kadTarget").value.trim(), parseInt($("kadK").value, 10) || 3));
+  if (!q.ok) return null;
+  renderKadRows(q.peers, q.target);
+  return q;
+}
+function renderKadRows(peers, target){
+  const tb = document.querySelector("#kadTable tbody");
+  if (!peers || !peers.length){ tb.innerHTML = `<tr><td colspan="5" class="empty">${t("pg.kad.empty", "Table is empty — add a peer.")}</td></tr>`; return; }
+  tb.innerHTML = peers.map((p, i) => {
+    const short = p.peerId.slice(0, 10) + "…" + p.peerId.slice(-6);
+    const dist = p.distanceHex.length > 22 ? p.distanceHex.slice(0, 22) + "…" : p.distanceHex;
+    return `<tr class="${p.closest ? "closest" : ""}"><td>${i + 1}</td><td title="${p.peerId}">${short}</td><td class="b">${p.bucket}</td><td title="${p.distanceHex}">${dist}</td><td>${p.closest ? "●" : "·"}</td></tr>`;
+  }).join("");
+}
+function kadAdd(){
+  if (kadNext >= kadPeers.length) kadNext = 0;
+  const seed = kadPeers[kadNext++];
+  const r = JSON.parse(api.moonp2p_kad_add("k", seed));
+  const out = [];
+  if (!r.ok){ out.push(["error: " + r.error, "err"]); }
+  else {
+    out.push(["C:\\PLAYGROUND> add_peer " + r.peerId.slice(0, 14) + "…", ""]);
+    out.push(["bucket " + r.bucket + " · table now holds " + r.count + " peer(s)", "ok"]);
+  }
+  putLines($("kadOut"), out);
+  const q = kadQuery();
+  if (q) out.push(["query target " + q.target.slice(0, 14) + "… → " + q.peers.filter((p) => p.closest).length + " closest", ""]);
+  putLines($("kadOut"), out);
+}
+
+/* ---------- GossipSub ---------- */
+const GN = 5;
+let gsSelected = 0, gsPids = [], gsPidIndex = new Map(), gsTopic = "blocks", gsLast = null;
+function gsPos(i){ const a = (-90 + i * 72) * Math.PI / 180; return [130 + Math.cos(a) * 92, 130 + Math.sin(a) * 92]; }
+function gsLog(rows){ putLines($("gsLog"), rows); }
+function renderMesh(active){
+  const svg = $("gsMesh");
+  const edges = [], nodes = [];
+  for (let i = 0; i < GN; i++){
+    for (const step of [1, 2]){
+      const j = (i + step) % GN;
+      if (i > j && step === 1) continue;
+      if (i > j && step === 2) continue;
+      const [x1, y1] = gsPos(i), [x2, y2] = gsPos(j);
+      const hot = active && active.edges && active.edges.has(i + ">" + j);
+      edges.push(`<line class="edge${hot ? " hot" : ""}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`);
+    }
+  }
+  for (let i = 0; i < GN; i++){
+    const [x, y] = gsPos(i);
+    let cls = "node";
+    if (active){
+      if (active.tx === i) cls += " tx";
+      else if (active.hit && active.hit.has(i)) cls += " hit";
+      else if (active.sel === i) cls += " sel";
+    } else if (gsSelected === i) cls += " sel";
+    nodes.push(`<circle class="${cls}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15"/>`);
+    nodes.push(`<text x="${x.toFixed(1)}" y="${(y + 2).toFixed(1)}" text-anchor="middle" class="node-label${(active ? active.tx === i : gsSelected === i) ? " sel" : ""}">P${i + 1}</text>`);
+  }
+  svg.innerHTML = `<text x="14" y="18">GOSSIPSUB v1.1 // TOPIC: ${escapeHtml(gsTopic.toUpperCase())}</text>` + edges.join("") + nodes.join("");
+}
+function renderNodes(){
+  const box = $("gsNodes");
+  box.innerHTML = gsPids.map((p, i) => `<button type="button" class="gnode${i === gsSelected ? " sel" : ""}" data-node="${i}" aria-pressed="${i === gsSelected}"><span class="gled"></span><span class="gn">P${i + 1} · <span class="gid" title="${p.peerId}">${p.peerId.slice(0, 6)}…${p.peerId.slice(-4)}</span></span><span class="gstate">${i === gsSelected ? "publisher" : "subscribed"}</span></button>`).join("");
+  box.querySelectorAll(".gnode").forEach((b) => b.addEventListener("click", () => { gsSelected = Number(b.dataset.node); renderNodes(); renderMesh(); }));
+}
+function gsInit(){
+  gsTopic = $("gsTopic").value.trim() || "blocks";
+  gsPids = []; gsPidIndex = new Map();
+  for (let i = 0; i < GN; i++){
+    const sid = "g" + i;
+    const seed = seedFor(i + 1);
+    const r = JSON.parse(api.moonp2p_gossip_create(sid, seed));
+    gsPids.push({ sid, seed, peerId: r.peerId });
+  }
+  gsPids.forEach((p, i) => gsPidIndex.set(p.peerId, i));
+  for (let i = 0; i < GN; i++){
+    api.moonp2p_gossip_subscribe(gsPids[i].sid, gsTopic);
+    for (const step of [1, 2]){
+      const j = (i + step) % GN;
+      api.moonp2p_gossip_graft(gsPids[i].sid, gsTopic, gsPids[j].seed);
+    }
+  }
+  gsSelected = 0; gsLast = null;
+  renderNodes(); renderMesh();
+  gsLog([["C:\\PLAYGROUND> mesh_subscribe topic " + gsTopic + " · 5 nodes · ring + chords", ""], ["ready: pick a publisher and press Publish message", "ok"]]);
+}
+function gsSend(duplicate){
+  if (!gsPids.length) gsInit();
+  const topic = $("gsTopic").value.trim() || "blocks";
+  const data = duplicate && gsLast ? gsLast.data : ($("gsData").value || "blk0");
+  const src = duplicate && gsLast ? gsLast.src : gsSelected;
+  const pub = JSON.parse(api.moonp2p_gossip_publish(gsPids[src].sid, topic, data));
+  const rows = [];
+  if (!pub.ok){ gsLog([["error: " + pub.error, "err"]]); return; }
+  rows.push(["C:\\PLAYGROUND> publish \"" + data + "\" on " + topic + " from P" + (src + 1), ""]);
+  rows.push(["msgid " + pub.messageIdHex.slice(0, 40) + "…", ""]);
+  rows.push(["mesh targets: " + pub.targets.length, ""]);
+  let delivered = 0, dropped = 0;
+  const hit = new Set(), edges = new Set();
+  for (const pid of pub.targets){
+    const idx = gsPidIndex.get(pid);
+    if (idx === undefined) continue;
+    hit.add(idx); edges.add(src + ">" + idx);
+    const res = JSON.parse(api.moonp2p_gossip_deliver(gsPids[idx].sid, gsPids[src].sid));
+    if (res.delivered){ delivered++; rows.push(["  → P" + (idx + 1) + " receive() true · stored", "ok"]); }
+    else { dropped++; rows.push(["  → P" + (idx + 1) + " receive() false · duplicate dropped", "warn"]); }
+  }
+  rows.push(["result " + delivered + " delivered · " + dropped + " duplicate(s) dropped", delivered ? "ok" : "warn"]);
+  gsLast = { src, data };
+  renderMesh({ tx: src, hit, edges });
+  renderNodes();
+  gsLog(rows);
+  document.querySelectorAll("#gsNodes .gnode").forEach((b) => {
+    const i = Number(b.dataset.node);
+    if (i === src) b.classList.add("tx");
+    else if (hit.has(i)) b.classList.add("hit");
+  });
+}
+
+/* ---------- extra panels ---------- */
+function runYamux(){
+  const r = JSON.parse(api.moonp2p_yamux_demo($("yxPayload").value));
+  if (!r.ok){ putLines($("yxOut"), [["error: " + r.error, "err"]]); return; }
+  putLines($("yxOut"), [
+    ["C:\\PLAYGROUND> encode_yamux Data stream 3", ""],
+    ["hex    " + r.hex, "ok"],
+    ["bytes  " + r.bytes + " · type " + r.type + " · flags " + r.flags + " · stream " + r.streamId, ""],
+    ["decode round-trip payload \"" + r.payload + "\" ✓", "ok"]
+  ]);
+}
+function runNoise(){
+  const r = JSON.parse(api.moonp2p_noise_demo(SEED_A, SEED_B, $("nsMsg").value));
+  if (!r.ok){ putLines($("nsOut"), [["error: " + r.error, "err"]]); return; }
+  putLines($("nsOut"), [
+    ["C:\\PLAYGROUND> handshake_xx A↔B", ""],
+    ["x25519 pub A  " + r.pubAHex.slice(0, 32) + "…", ""],
+    ["cipher        " + r.cipherHex, "ok"],
+    ["plaintext     \"" + r.plain + "\" · matched " + r.matched, r.matched ? "ok" : "err"]
+  ]);
+}
+function runSwarm(){
+  const r = JSON.parse(api.moonp2p_swarm_demo(SEED_A, SEED_B, $("swAddr").value));
+  if (!r.ok){ putLines($("swOut"), [["error: " + r.error, "err"]]); return; }
+  putLines($("swOut"), [
+    ["C:\\PLAYGROUND> add_peer_addr → export_state_delta → apply", ""],
+    ["delta   " + r.deltaBytes + " bytes · applied " + r.applied, r.applied ? "ok" : "err"],
+    ["synced  " + r.syncedAddr, r.applied ? "ok" : ""]
+  ]);
+}
+
+async function boot(){
+  try { api = await import("./engine/moonp2p.js"); } catch (e) { api = null; }
+  if (!api){
+    const st = $("engineState");
+    st.classList.add("off");
+    $("engineText").textContent = t("pg.engineOff", "Engine not built");
+    $("engineText").removeAttribute("data-i18n");
+    return;
+  }
+  $("deriveBtn").addEventListener("click", derive);
+  $("buildBtn").addEventListener("click", buildAddr);
+  $("parseBtn").addEventListener("click", () => {
+    const res = JSON.parse(api.moonp2p_parse_multiaddr($("parseInput").value.trim()));
+    if (!res.ok) putLines($("idOut"), [["C:\\PLAYGROUND> parse → error: " + res.error, "err"]]);
+    else putLines($("idOut"), [["C:\\PLAYGROUND> parse " + res.text, ""], ["wire " + res.wireBytes + " B · " + res.wireHex, "ok"]]);
+  });
+  document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => {
+    const p = b.dataset.preset;
+    if (p === "tcp"){ $("maTransport").value = "tcp"; $("maHost").value = "127.0.0.1"; $("maPort").value = "4001"; $("maPeer").checked = true; }
+    if (p === "dns"){ $("maTransport").value = "tcp"; $("maHost").value = "10.0.0.5"; $("maPort").value = "4001"; $("maPeer").checked = false; }
+    if (p === "quic"){ $("maTransport").value = "udp-quic"; $("maHost").value = "::1"; $("maPort").value = "4001"; $("maPeer").checked = true; }
+    buildAddr();
+  }));
+  derive();
+  buildAddr();
+
+  $("kadReset").addEventListener("click", kadReset);
+  $("kadAdd").addEventListener("click", kadAdd);
+  $("kadQuery").addEventListener("click", () => {
+    const q = kadQuery();
+    if (!q) putLines($("kadOut"), [["C:\\PLAYGROUND> query → error", "err"]]);
+    else putLines($("kadOut"), [["C:\\PLAYGROUND> query " + q.target.slice(0, 14) + "… k=" + (parseInt($("kadK").value, 10) || 3), ""], ["closest " + q.peers.filter((p) => p.closest).length + " of " + q.peers.length + " peers (highlighted)", "ok"]]);
+  });
+  $("kadPut").addEventListener("click", () => {
+    const r = JSON.parse(api.moonp2p_kad_put("k", $("kadKey").value, $("kadVal").value));
+    putLines($("kadOut"), [r.ok ? ["C:\\PLAYGROUND> put_record " + r.key + " = " + r.value + " ✓", "ok"] : ["error: " + r.error, "err"]]);
+  });
+  kadReset();
+
+  $("gsPublish").addEventListener("click", () => gsSend(false));
+  $("gsDup").addEventListener("click", () => gsSend(true));
+  $("gsReset").addEventListener("click", gsInit);
+  $("gsTopic").addEventListener("change", gsInit);
+  gsInit();
+
+  $("yxRun").addEventListener("click", runYamux); runYamux();
+  $("nsRun").addEventListener("click", runNoise); runNoise();
+  $("swRun").addEventListener("click", runSwarm); runSwarm();
+}
+boot();
+</script>
+
+</body>
+</html>

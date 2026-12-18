@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonp2p — Guide</title>
+<meta name="description" content="A step-by-step MoonBit guide to moonp2p: PeerId, Multiaddr, Yamux, Noise XX, Swarm, Kademlia and GossipSub.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cstyle%3E.i%7Bfill%3A%231e2b58%7D.h%7Bfill%3A%23e1572f%7D.c%7Bfill%3A%2317595c%7D%40media%28prefers-color-scheme%3Adark%29%7B.i%7Bfill%3A%23f4f1e4%7D.c%7Bfill%3A%235fff8f%7D%7D%3C%2Fstyle%3E%3Cpath%20class%3D%27h%27%20d%3D%27M8%208H26.62V13.33H13.33V23.94H8Z%27%2F%3E%3Cpath%20class%3D%27i%27%20d%3D%27M37.31%2013.28A7.97%207.97%200%201%201%2053.25%2013.28A7.97%207.97%200%201%201%2037.31%2013.28Z%20M42.61%2013.28A2.67%202.67%200%201%200%2047.95%2013.28A2.67%202.67%200%201%200%2042.61%2013.28Z%27%20fill-rule%3D%27evenodd%27%2F%3E%3Cpath%20class%3D%27i%27%20d%3D%27M10.69%2034.65A7.97%207.97%200%201%201%2026.63%2034.65A7.97%207.97%200%201%201%2010.69%2034.65Z%20M15.99%2034.65A2.67%202.67%200%201%200%2021.33%2034.65A2.67%202.67%200%201%200%2015.99%2034.65Z%27%20fill-rule%3D%27evenodd%27%2F%3E%3Cpath%20class%3D%27i%27%20d%3D%27M34.69%2034.62A10.62%2010.62%200%200%201%2055.93%2034.62H50.62A5.31%205.31%200%200%200%2040%2034.62Z%27%20fill-rule%3D%27evenodd%27%2F%3E%3Cpath%20class%3D%27i%27%20d%3D%27M8.01%2055.94A10.62%2010.62%200%200%201%2029.25%2055.94H23.94A5.31%205.31%200%200%200%2013.32%2055.94Z%27%20fill-rule%3D%27evenodd%27%2F%3E%3Cpath%20class%3D%27c%27%20d%3D%27M50.61%2040H55.94V55.94H37.31V50.61H50.61Z%27%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/stats.js"></script>
+<script src="assets/site.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html" aria-label="moonp2p home">
+      <svg class="logo-svg" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true" focusable="false"><path class="h" d="M8 8H26.62V13.33H13.33V23.94H8Z"/><path class="i" d="M37.31 13.28A7.97 7.97 0 1 1 53.25 13.28A7.97 7.97 0 1 1 37.31 13.28Z M42.61 13.28A2.67 2.67 0 1 0 47.95 13.28A2.67 2.67 0 1 0 42.61 13.28Z" fill-rule="evenodd"/><path class="i" d="M10.69 34.65A7.97 7.97 0 1 1 26.63 34.65A7.97 7.97 0 1 1 10.69 34.65Z M15.99 34.65A2.67 2.67 0 1 0 21.33 34.65A2.67 2.67 0 1 0 15.99 34.65Z" fill-rule="evenodd"/><path class="i" d="M34.69 34.62A10.62 10.62 0 0 1 55.93 34.62H50.62A5.31 5.31 0 0 0 40 34.62Z" fill-rule="evenodd"/><path class="i" d="M8.01 55.94A10.62 10.62 0 0 1 29.25 55.94H23.94A5.31 5.31 0 0 0 13.32 55.94Z" fill-rule="evenodd"/><path class="c" d="M50.61 40H55.94V55.94H37.31V50.61H50.61Z"/></svg>
+      <span>moonp2p<small data-i18n="brand.sub">Network neighborhood</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html"><span data-i18n="nav.overview">Overview</span></a>
+      <a class="active" aria-current="page" href="guide.html"><span data-i18n="nav.guide">Guide</span></a>
+      <a href="api.html"><span data-i18n="nav.api">API</span></a>
+      <a href="playground.html"><span data-i18n="nav.playground">Playground</span></a>
+      <a href="https://github.com/moonbitstack/moonp2p" target="_blank" rel="noopener"><span data-i18n="nav.github">GitHub</span></a>
+    </nav>
+    <div class="top-ctrls">
+      <button class="win-btn mini" id="displayBtn" type="button" aria-haspopup="dialog" aria-controls="displayDialog"><span data-i18n="ctrl.display">Display</span> · <span id="displayReadout">AUTO</span></button>
+      <button class="win-btn mini" id="monoBtn" type="button" aria-pressed="false" title="Black &amp; white mode"><span data-i18n="ctrl.bw">B&amp;W</span></button>
+      <button class="win-btn mini" id="langBtn" type="button" aria-label="Language">中文</button>
+      <a class="win-btn mini gh" href="https://github.com/moonbitstack/moonp2p" target="_blank" rel="noopener" aria-label="GitHub repository">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="content">
+<section class="page-head">
+  <span class="kicker"><b data-i18n="guide.kicker">Progressive guide</b> / <span data-i18n="guide.kickerB">9 steps</span></span>
+  <h1 data-i18n-html="guide.title">From a seed to <em>a mesh.</em></h1>
+  <p data-i18n="guide.lede">Nine steps through the whole stack: identity, addresses, signatures, framing, encryption, state sync, routing and pubsub. Every block compiles as written and every output is what the run prints.</p>
+</section>
+<section class="window guide-win" aria-label="Guide">
+  <div class="win-bar">
+    <span class="win-title">
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="8" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 11 H8 M6 9 V11" stroke="currentColor" stroke-width="1.2"/></svg>
+      GUIDE.EXE — INCREMENTAL WALKTHROUGH
+    </span>
+    <span class="win-ctrl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+  </div>
+  <div class="win-body">
+    <nav class="guide-toc" aria-label="Guide contents">
+      <a href="#s1">Install · PeerId</a>
+      <a href="#s2">Multiaddr</a>
+      <a href="#s3">Sign &amp; verify</a>
+      <a href="#s4">Yamux</a>
+      <a href="#s5">Noise XX</a>
+      <a href="#s6">Swarm</a>
+      <a href="#s7">Kademlia</a>
+      <a href="#s8">GossipSub</a>
+      <a href="#s9">Laws</a>
+    </nav>
+    <section class="step" id="s1">
+      <div class="step-head"><span class="step-num">STEP 01</span><h2>Install · PeerId from a seed</h2></div>
+      <p data-i18n="g.s1">A 32-byte seed derives an Ed25519 keypair; the public key is SHA-256 hashed into a 34-byte multihash (0x12 0x20 + 32-byte digest) — that is the PeerId.</p>
+<pre class="code" data-lang="mbt">// moon add moonbitstack/moonp2p
+let seed_a : Bytes = b"\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f\x20"
+let kp_a = @moonp2p.keypair_from_seed(seed_a[:])
+let pid_a = kp_a.peer_id()
+assert_eq(pid_a.to_base58(), "QmVBgsUPEtaFT2tpJtMK26uFokxZtEAyxGwRdrtPd5acJB")
+assert_eq(pid_a.bytes().length(), 34)</pre>
+<div class="out-label" data-i18n="g.out">Actual output</div>
+<pre class="out-pre">peer_id   QmVBgsUPEtaFT2tpJtMK26uFokxZtEAyxGwRdrtPd5acJB
+multihash 122065b60673d6ed884bf01c2c222d82ada0740f29ac3355d6a925c81f17f47a27b8
+bytes     34</pre>
+    </section>
+    <section class="step" id="s2">
+      <div class="step-head"><span class="step-num">STEP 02</span><h2>Multiaddr: text, wire, round-trip</h2></div>
+      <p data-i18n="g.s2">A Multiaddr is a slash-delimited list of protocol segments. Parse it to canonical text, encode it to compact wire bytes, and decode the bytes back.</p>
+<pre class="code" data-lang="mbt">let addr_text = "/ip4/127.0.0.1/tcp/4001/p2p/" + pid_a.to_base58()
+let ma = @moonp2p.parse_multiaddr(addr_text[:])
+assert_eq(ma.to_string(), addr_text)
+let wire = ma.encode()
+assert_eq(wire.length(), 45)
+let ma2 = @id.Multiaddr::decode(wire[:])
+assert_eq(ma2, ma)
+let quic = @moonp2p.parse_multiaddr("/ip6/::1/udp/4001/quic-v1")
+assert_eq(quic.encode().length(), 23)</pre>
+<div class="out-label" data-i18n="g.out">Actual output</div>
+<pre class="out-pre">/ip4/127.0.0.1/tcp/4001/p2p/QmVBgsUPEtaFT2tpJtMK26uFokxZtEAyxGwRdrtPd5acJB
+wire     45 bytes
+hex      047f000001060fa1a50322122065b60673d6ed884bf01c2c222d82ada0740f29ac3355d6a925c81f17f47a27b8
+ip6      23 bytes  /ip6/::1/udp/4001/quic-v1</pre>
+    </section>
+    <section class="step" id="s3">
+      <div class="step-head"><span class="step-num">STEP 03</span><h2>Sign and verify with the same keypair</h2></div>
+      <p data-i18n="g.s3">The same keypair signs arbitrary messages and verifies them; a wrong message returns false instead of raising.</p>
+<pre class="code" data-lang="mbt">let sig = kp_a.sign(b"hello-p2p"[:])
+assert_true(kp_a.verify(b"hello-p2p"[:], sig[:]))
+assert_false(kp_a.verify(b"hello-p2q"[:], sig[:]))
+assert_eq(sig.length(), 64)</pre>
+<div class="out-label" data-i18n="g.out">Actual output</div>
+<pre class="out-pre">signature 64 bytes  (starts 7679c8d267d1d593…)
+verify    hello-p2p → true
+verify    hello-p2q → false</pre>
+    </section>
+    <section class="step" id="s4">
+      <div class="step-head"><span class="step-num">STEP 04</span><h2>Yamux frame: encode and decode</h2></div>
+      <p data-i18n="g.s4">A Yamux frame is a fixed 12-byte header plus payload: version, type, flags, stream id and length. Encode and decode keep the frame identical.</p>
+<pre class="code" data-lang="mbt">let frame : @mux.YamuxFrame = {
+  version: 0,
+  frame_type: @mux.YamuxType::Data,
+  flags: 1,
+  stream_id: 3U,
+  payload: b"ping!",
+}
+let ywire = @mux.encode_yamux(frame)
+assert_eq(ywire.length(), 17)
+let yback = @mux.decode_yamux(ywire[:])
+assert_eq(yback, frame)</pre>
+<div class="out-label" data-i18n="g.out">Actual output</div>
+<pre class="out-pre">hex       00000001000000030000000570696e6721
+bytes     17  (12-byte header + 5-byte payload)
+type      Data · flags 1 · stream 3 · payload "ping!"</pre>
+    </section>
+    <section class="step" id="s5">
+      <div class="step-head"><span class="step-num">STEP 05</span><h2>Noise XX: X25519 + ChaCha20-Poly1305</h2></div>
+      <p data-i18n="g.s5">Noise XX exchanges X25519 keys and runs ChaCha20-Poly1305. Each side holds its own session, encrypting and decrypting with incrementing nonces.</p>
+<pre class="code" data-lang="mbt">let seed_b : Bytes = b"\x21\x22\x23\x24\x25\x26\x27\x28\x29\x2a\x2b\x2c\x2d\x2e\x2f\x30\x31\x32\x33\x34\x35\x36\x37\x38\x39\x3a\x3b\x3c\x3d\x3e\x3f\x40"
+let pub_a = @mux.x25519_public(seed_a[:])
+let pub_b = @mux.x25519_public(seed_b[:])
+let s_a = @mux.NoiseSession::handshake_xx(seed_a[:], pub_b[:])
+let s_b = @mux.NoiseSession::handshake_xx(seed_b[:], pub_a[:])
+let ct = s_a.encrypt(b"secret-p2p"[:])
+let pt = s_b.decrypt(ct[:])
+assert_eq(pt, b"secret-p2p")
+assert_eq(ct.length(), 26)</pre>
+<div class="out-label" data-i18n="g.out">Actual output</div>
+<pre class="out-pre">pub_a     07a37cbc142093c8b755dc1b10e86cb426374ad16aa853ed0bdfc0b2b86d1c7c
+cipher    26 bytes (16 plaintext + 10 Poly1305 tag)
+cipherhex 2965dd31ea9d07766d2e0e45a121111ac63c9bb6060e05f0b29a
+decrypt   "secret-p2p" ✓</pre>
+    </section>
+    <section class="step" id="s6">
+      <div class="step-head"><span class="step-num">STEP 06</span><h2>Swarm: CRDT address book delta</h2></div>
+      <p data-i18n="g.s6">Swarm stores peer addresses in a CRDT document. Export the delta relative to the other swarm's state vector, apply it there, and read the synced address.</p>
+<pre class="code" data-lang="mbt">let pid_b = @moonp2p.keypair_from_seed(seed_b[:]).peer_id()
+let sw_a = @moonp2p.swarm(pid_a)
+let sw_b = @moonp2p.swarm(pid_b)
+sw_a.add_peer_addr(pid_a, ma, now_ms=10UL)
+let delta = sw_a.export_state_delta(sw_b)
+assert_true(sw_b.apply_state_delta(delta[:]))
+assert_eq(sw_b.get_synced_addr(pid_a), Some(addr_text))
+assert_eq(delta.length(), 174)</pre>
+<div class="out-label" data-i18n="g.out">Actual output</div>
+<pre class="out-pre">peer_count  1
+delta       174 bytes
+applied     true
+synced      /ip4/127.0.0.1/tcp/4001/p2p/QmVBgsUPEtaFT2tpJtMK26uFokxZtEAyxGwRdrtPd5acJB</pre>
+    </section>
+    <section class="step" id="s7">
+      <div class="step-head"><span class="step-num">STEP 07</span><h2>Kademlia: XOR distance and closest peers</h2></div>
+      <p data-i18n="g.s7">Kademlia orders peers by XOR distance. The routing table keeps neighbours, closest_peers returns the k nearest to a target, and local records can be put and read.</p>
+<pre class="code" data-lang="mbt">let seed_c : Bytes = b"\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11"
+let seed_d : Bytes = b"\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22"
+let pid_c = @moonp2p.keypair_from_seed(seed_c[:]).peer_id()
+let pid_d = @moonp2p.keypair_from_seed(seed_d[:]).peer_id()
+let kt = @moonp2p.kad(pid_a)
+kt.add_peer(pid_b)
+kt.add_peer(pid_c)
+kt.add_peer(pid_d)
+let closest = kt.closest_peers(pid_b.bytes()[:], 2)
+assert_eq(closest, [pid_b, pid_c])
+kt.put_record("/k/1", b"v1")
+assert_eq(kt.get_record("/k/1"), Some(b"v1"))
+let d_ab = @kad.xor_distance(pid_a.bytes()[:], pid_b.bytes()[:])
+assert_eq(d_ab.length(), 34)</pre>
+<div class="out-label" data-i18n="g.out">Actual output</div>
+<pre class="out-pre">closest[0]  QmbtLPJTknBUe6ZqQHTe5FsLus3AbXFn4ogtvYrCXa6mV1
+closest[1]  QmPTx6HXP1DguakepMWHDeqavaPgUre8VJvfBhD2doqU3E
+record      Some(b"v1")
+xor length  34 bytes</pre>
+    </section>
+    <section class="step" id="s8">
+      <div class="step-head"><span class="step-num">STEP 08</span><h2>GossipSub: publish, deliver, deduplicate</h2></div>
+      <p data-i18n="g.s8">GossipSub tracks topics and a per-topic mesh. Publishing returns the message and mesh targets; receive accepts each message id once and drops duplicates.</p>
+<pre class="code" data-lang="mbt">let gs = @moonp2p.gossipsub(pid_b)
+gs.subscribe("blocks")
+gs.graft("blocks", pid_a)
+let (msg, targets) = gs.publish("blocks", 1UL, b"blk0")
+assert_eq(targets, [pid_a])
+assert_eq(msg.message_id().length(), 32)
+let gs_a = @moonp2p.gossipsub(pid_a)
+gs_a.subscribe("blocks")
+assert_true(gs_a.receive(msg))
+assert_false(gs_a.receive(msg))</pre>
+<div class="out-label" data-i18n="g.out">Actual output</div>
+<pre class="out-pre">targets     [QmVBgsUPEtaFT2tpJtMK26uFokxZtEAyxGwRdrtPd5acJB]
+message_id  2b9f785b65f7ab7a6d5cb0d543fc0b83d7f463d83e939151b855806b2277a451 (32 bytes)
+receive #1  true
+receive #2  false  (duplicate id dropped)</pre>
+    </section>
+    <section class="step" id="s9">
+      <div class="step-head"><span class="step-num">STEP 09</span><h2>Laws: five invariants for moon prove</h2></div>
+      <p data-i18n="g.s9">Five formal invariants cover multihash length, metric symmetry, bucket bounds, the Yamux header length and mesh degree bounds; moon prove checks them on the laws package.</p>
+<pre class="code" data-lang="mbt">assert_true(@laws.law_peer_multihash_len(32))
+assert_true(@laws.law_metric_symmetric(37, 91))
+assert_true(@laws.law_kad_bucket_bounds(255))
+assert_true(@laws.law_yamux_header_len(12))
+assert_true(@laws.law_gossip_mesh_bounds(6, 8, 12))</pre>
+<div class="out-label" data-i18n="g.out">Actual output</div>
+<pre class="out-pre">{ "ok": true }
+5 / 5 laws hold on the sample inputs</pre>
+    </section>
+  </div>
+  <div class="win-status"><span>GUIDE.EXE</span><span class="grow">9 steps · every block compiled</span><span>CAPS</span></div>
+</section>
+
+</main>
+<footer class="taskbar">
+  <div class="taskbar-in">
+    <a class="start-btn" href="index.html">
+      <svg class="logo-svg" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true" focusable="false"><path class="h" d="M8 8H26.62V13.33H13.33V23.94H8Z"/><path class="i" d="M37.31 13.28A7.97 7.97 0 1 1 53.25 13.28A7.97 7.97 0 1 1 37.31 13.28Z M42.61 13.28A2.67 2.67 0 1 0 47.95 13.28A2.67 2.67 0 1 0 42.61 13.28Z" fill-rule="evenodd"/><path class="i" d="M10.69 34.65A7.97 7.97 0 1 1 26.63 34.65A7.97 7.97 0 1 1 10.69 34.65Z M15.99 34.65A2.67 2.67 0 1 0 21.33 34.65A2.67 2.67 0 1 0 15.99 34.65Z" fill-rule="evenodd"/><path class="i" d="M34.69 34.62A10.62 10.62 0 0 1 55.93 34.62H50.62A5.31 5.31 0 0 0 40 34.62Z" fill-rule="evenodd"/><path class="i" d="M8.01 55.94A10.62 10.62 0 0 1 29.25 55.94H23.94A5.31 5.31 0 0 0 13.32 55.94Z" fill-rule="evenodd"/><path class="c" d="M50.61 40H55.94V55.94H37.31V50.61H50.61Z"/></svg>
+      <span>moonp2p</span>
+    </a>
+    <span class="slug" aria-hidden="true"></span>
+    <a class="task-btn" href="index.html">MOONP2P.EXE</a>
+    <a class="task-btn" class="active" href="guide.html">GUIDE</a>
+    <a class="task-btn" href="api.html">API</a>
+    <a class="task-btn" href="playground.html">PLAYGROUND</a>
+    <a class="task-btn" href="https://github.com/moonbitstack/moonp2p" target="_blank" rel="noopener">GitHub</a>
+    <span class="tray">
+      <i aria-hidden="true"></i><span data-i18n="tray.link">LINK</span>
+      <span class="tray-clock">--:--</span>
+      <span class="egg-slot" title="Glyph Two — easter egg"><svg class="egg-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 4H31.94V24.75H4ZM8.8 8.8H27.14V19.95H8.8Z" fill="currentColor" fill-rule="evenodd"/><path d="M32 32H59.94V52.75H32ZM36.8 36.8H55.14V47.95H36.8Z" fill="currentColor" fill-rule="evenodd"/><path d="M46.38 4H59.94V17.5H55.14V8.8H46.38Z" fill="currentColor" fill-rule="evenodd"/><path d="M4 39.19H8.8V47.95H17.56V52.75H4Z" fill="currentColor" fill-rule="evenodd"/><rect x="12" y="27.19" width="11.94" height="4.75" fill="currentColor"/><rect x="40" y="55.19" width="11.94" height="4.75" fill="currentColor"/><rect x="36.82" y="4" width="4.75" height="4.75" fill="currentColor"/><rect x="55.19" y="22.4" width="4.75" height="4.75" fill="currentColor"/><rect x="4" y="29.6" width="4.75" height="4.75" fill="currentColor"/><rect x="22.38" y="48" width="4.75" height="4.75" fill="currentColor"/></svg></span>
+    </span>
+    <div class="foot-note"><span data-i18n="foot.note">moonp2p · Apache-2.0 · moonbitstack/moonp2p</span></div>
+  </div>
+</footer>
+
+<div class="dialog" id="displayDialog" role="dialog" aria-modal="true" aria-labelledby="dispTitle">
+  <div class="window dialog-win">
+    <div class="win-bar">
+      <span class="win-title" id="dispTitle">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 11h4M6 9v2" stroke="currentColor" stroke-width="1.2"/></svg>
+        <span data-i18n="disp.title">Display properties</span>
+      </span>
+      <button class="win-btn mini" type="button" data-close-dialog aria-label="Close">×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-group">
+        <h3 data-i18n="disp.appearance">Appearance</h3>
+        <label class="radio-row"><input type="radio" name="themeMode" value="system" checked><span data-i18n="disp.system">Follow system</span><small data-i18n="disp.systemHint">Dark when the OS is dark</small></label>
+        <label class="radio-row"><input type="radio" name="themeMode" value="light"><span data-i18n="disp.light">Daylight (light)</span><small data-i18n="disp.lightHint">Beige panels · teal desk</small></label>
+        <label class="radio-row"><input type="radio" name="themeMode" value="dark"><span data-i18n="disp.dark">CRT (dark)</span><small data-i18n="disp.darkHint">Night room · phosphor terminal</small></label>
+        <label class="radio-row"><input type="radio" name="themeMode" value="scheduled"><span data-i18n="disp.scheduled">Scheduled · 07:00–19:00</span><small data-i18n="disp.scheduledHint">Day/night by the time zone below</small></label>
+      </div>
+      <div class="dialog-group">
+        <label class="check-row"><input type="checkbox" id="dispMono"><span data-i18n="disp.mono">Black &amp; white (1-bit)</span><small data-i18n="disp.monoHint">Monochrome palette</small></label>
+        <label class="form-col" for="dispTz"><span data-i18n="disp.tz">IANA time zone</span>
+          <input class="field" id="dispTz" name="tz" type="text" autocomplete="off" spellcheck="false" placeholder="Asia/Shanghai" list="tzList">
+          <datalist id="tzList">
+            <option value="UTC"></option><option value="Asia/Shanghai"></option><option value="Asia/Tokyo"></option><option value="Europe/London"></option><option value="America/New_York"></option><option value="America/Los_Angeles"></option>
+          </datalist>
+        </label>
+        <p class="hint" data-i18n="disp.tzHint">The scheduled mode and the taskbar clock use this zone. Defaults to the browser's zone.</p>
+      </div>
+      <div class="dialog-foot">
+        <span class="status" id="dispStatus"></span>
+        <button class="win-btn" type="button" data-close-dialog data-i18n="disp.close">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

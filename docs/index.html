@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonp2p — peer-to-peer stack for MoonBit</title>
+<meta name="description" content="moonp2p: PeerId, Multiaddr, Yamux, Noise XX, Swarm, Kademlia and GossipSub for MoonBit.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cstyle%3E.i%7Bfill%3A%231e2b58%7D.h%7Bfill%3A%23e1572f%7D.c%7Bfill%3A%2317595c%7D%40media%28prefers-color-scheme%3Adark%29%7B.i%7Bfill%3A%23f4f1e4%7D.c%7Bfill%3A%235fff8f%7D%7D%3C%2Fstyle%3E%3Cpath%20class%3D%27h%27%20d%3D%27M8%208H26.62V13.33H13.33V23.94H8Z%27%2F%3E%3Cpath%20class%3D%27i%27%20d%3D%27M37.31%2013.28A7.97%207.97%200%201%201%2053.25%2013.28A7.97%207.97%200%201%201%2037.31%2013.28Z%20M42.61%2013.28A2.67%202.67%200%201%200%2047.95%2013.28A2.67%202.67%200%201%200%2042.61%2013.28Z%27%20fill-rule%3D%27evenodd%27%2F%3E%3Cpath%20class%3D%27i%27%20d%3D%27M10.69%2034.65A7.97%207.97%200%201%201%2026.63%2034.65A7.97%207.97%200%201%201%2010.69%2034.65Z%20M15.99%2034.65A2.67%202.67%200%201%200%2021.33%2034.65A2.67%202.67%200%201%200%2015.99%2034.65Z%27%20fill-rule%3D%27evenodd%27%2F%3E%3Cpath%20class%3D%27i%27%20d%3D%27M34.69%2034.62A10.62%2010.62%200%200%201%2055.93%2034.62H50.62A5.31%205.31%200%200%200%2040%2034.62Z%27%20fill-rule%3D%27evenodd%27%2F%3E%3Cpath%20class%3D%27i%27%20d%3D%27M8.01%2055.94A10.62%2010.62%200%200%201%2029.25%2055.94H23.94A5.31%205.31%200%200%200%2013.32%2055.94Z%27%20fill-rule%3D%27evenodd%27%2F%3E%3Cpath%20class%3D%27c%27%20d%3D%27M50.61%2040H55.94V55.94H37.31V50.61H50.61Z%27%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/stats.js"></script>
+<script src="assets/site.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html" aria-label="moonp2p home">
+      <svg class="logo-svg" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true" focusable="false"><path class="h" d="M8 8H26.62V13.33H13.33V23.94H8Z"/><path class="i" d="M37.31 13.28A7.97 7.97 0 1 1 53.25 13.28A7.97 7.97 0 1 1 37.31 13.28Z M42.61 13.28A2.67 2.67 0 1 0 47.95 13.28A2.67 2.67 0 1 0 42.61 13.28Z" fill-rule="evenodd"/><path class="i" d="M10.69 34.65A7.97 7.97 0 1 1 26.63 34.65A7.97 7.97 0 1 1 10.69 34.65Z M15.99 34.65A2.67 2.67 0 1 0 21.33 34.65A2.67 2.67 0 1 0 15.99 34.65Z" fill-rule="evenodd"/><path class="i" d="M34.69 34.62A10.62 10.62 0 0 1 55.93 34.62H50.62A5.31 5.31 0 0 0 40 34.62Z" fill-rule="evenodd"/><path class="i" d="M8.01 55.94A10.62 10.62 0 0 1 29.25 55.94H23.94A5.31 5.31 0 0 0 13.32 55.94Z" fill-rule="evenodd"/><path class="c" d="M50.61 40H55.94V55.94H37.31V50.61H50.61Z"/></svg>
+      <span>moonp2p<small data-i18n="brand.sub">Network neighborhood</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="active" aria-current="page" href="index.html"><span data-i18n="nav.overview">Overview</span></a>
+      <a href="guide.html"><span data-i18n="nav.guide">Guide</span></a>
+      <a href="api.html"><span data-i18n="nav.api">API</span></a>
+      <a href="playground.html"><span data-i18n="nav.playground">Playground</span></a>
+      <a href="https://github.com/moonbitstack/moonp2p" target="_blank" rel="noopener"><span data-i18n="nav.github">GitHub</span></a>
+    </nav>
+    <div class="top-ctrls">
+      <button class="win-btn mini" id="displayBtn" type="button" aria-haspopup="dialog" aria-controls="displayDialog"><span data-i18n="ctrl.display">Display</span> · <span id="displayReadout">AUTO</span></button>
+      <button class="win-btn mini" id="monoBtn" type="button" aria-pressed="false" title="Black &amp; white mode"><span data-i18n="ctrl.bw">B&amp;W</span></button>
+      <button class="win-btn mini" id="langBtn" type="button" aria-label="Language">中文</button>
+      <a class="win-btn mini gh" href="https://github.com/moonbitstack/moonp2p" target="_blank" rel="noopener" aria-label="GitHub repository">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="content">
+<section class="window hero-win hero" aria-labelledby="heroTitle">
+  <div class="win-bar">
+    <span class="win-title">
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="8" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 11 H8 M6 9 V11" stroke="currentColor" stroke-width="1.2"/></svg>
+      MOONP2P.EXE — 01-P2P-MESH
+    </span>
+    <span class="win-ctrl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+  </div>
+  <div class="hero-body">
+    <div class="hero-copy">
+      <div class="prompt"><b>C:\MOONP2P&gt;</b><span class="cmd">run mesh.exe</span><span class="cursor" aria-hidden="true"></span></div>
+      <h1 id="heroTitle"><span class="hl" data-i18n="idx.h1a">Link up.</span><br><span data-i18n="idx.h1b">Share files.</span><br><span data-i18n="idx.h1c">No internet.</span></h1>
+      <p class="lede" data-i18n-html="idx.lede">moonp2p is a peer-to-peer stack for MoonBit. Trade <b>PeerId</b> and <b>Multiaddr</b> over the table, open an encrypted Yamux pipe, sync Swarm state, look up peers with Kademlia and broadcast with GossipSub — no server in the room.</p>
+      <div class="cta">
+        <a class="win-btn primary" href="playground.html"><span data-i18n="idx.cta1">Start the LAN</span> <span aria-hidden="true">→</span></a>
+        <a class="win-btn" href="#run"><span data-i18n="idx.cta2">Open AUTOEXEC</span> <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="sysbar">
+        <span><b><span data-stat="packages">7</span></b> <span data-i18n="idx.sys.packages">packages</span></span>
+        <span><b><span data-stat="items">0</span></b> <span data-i18n="idx.sys.items">public items</span></span>
+        <span><b><span data-stat="protocols">7</span></b> <span data-i18n="idx.sys.protocols">multiaddr protocols</span></span>
+        <span><b><span data-stat="laws">5</span></b> <span data-i18n="idx.sys.laws">law proofs</span></span>
+      </div>
+    </div>
+    <div class="hub-wrap">
+      <div class="hub" id="hub">
+        <div class="hub-head">
+          <span><span data-i18n="idx.hub.head">MOONP2P HUB-08</span></span>
+          <span class="hstat" id="hubStat"><i aria-hidden="true"></i><span id="hubStatText">PORT 01 SELECTED</span></span>
+        </div>
+        <div class="ports" id="ports">
+          <button class="port on sel" type="button" data-port="0" aria-pressed="true"><span class="pled"></span><span class="socket"></span><span class="pnum">01</span></button>
+          <button class="port on" type="button" data-port="1" aria-pressed="false"><span class="pled"></span><span class="socket"></span><span class="pnum">02</span></button>
+          <button class="port on" type="button" data-port="2" aria-pressed="false"><span class="pled"></span><span class="socket"></span><span class="pnum">03</span></button>
+          <button class="port on" type="button" data-port="3" aria-pressed="false"><span class="pled"></span><span class="socket"></span><span class="pnum">04</span></button>
+          <button class="port on" type="button" data-port="4" aria-pressed="false"><span class="pled"></span><span class="socket"></span><span class="pnum">05</span></button>
+          <span class="port empty" aria-hidden="true"><span class="pled"></span><span class="socket"></span><span class="pnum">06</span></span>
+          <span class="port empty" aria-hidden="true"><span class="pled"></span><span class="socket"></span><span class="pnum">07</span></span>
+          <span class="port empty" aria-hidden="true"><span class="pled"></span><span class="socket"></span><span class="pnum">08</span></span>
+        </div>
+        <div class="hub-foot"><span>10BASE-T · MDI-X · 8 ports</span><span>Uplink: none</span></div>
+      </div>
+      <div class="crt">
+        <span class="crt-sticker" aria-hidden="true"><span data-i18n="idx.crt.stickerA">LAN party</span><b data-i18n="idx.crt.stickerB">Room 2B</b></span>
+        <div class="crt-screen" id="crtScreen">
+          <div class="crt-lines" id="crtLines" aria-live="polite"><span class="cd">C:\MOONP2P&gt; select port 01</span>
+<span>peer_id  QmVBgsUPEtaFT2tpJtMK26uFokxZtEAyxGwRdrtPd5acJB</span>
+<span>multiaddr /ip4/127.0.0.1/tcp/4010/p2p/QmVBg...</span>
+<span>link     tcp · yamux · noise xx</span>
+<span class="cd">C:\MOONP2P&gt;</span></div>
+          <svg class="egg-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 4H31.94V24.75H4ZM8.8 8.8H27.14V19.95H8.8Z" fill="currentColor" fill-rule="evenodd"/><path d="M32 32H59.94V52.75H32ZM36.8 36.8H55.14V47.95H36.8Z" fill="currentColor" fill-rule="evenodd"/><path d="M46.38 4H59.94V17.5H55.14V8.8H46.38Z" fill="currentColor" fill-rule="evenodd"/><path d="M4 39.19H8.8V47.95H17.56V52.75H4Z" fill="currentColor" fill-rule="evenodd"/><rect x="12" y="27.19" width="11.94" height="4.75" fill="currentColor"/><rect x="40" y="55.19" width="11.94" height="4.75" fill="currentColor"/><rect x="36.82" y="4" width="4.75" height="4.75" fill="currentColor"/><rect x="55.19" y="22.4" width="4.75" height="4.75" fill="currentColor"/><rect x="4" y="29.6" width="4.75" height="4.75" fill="currentColor"/><rect x="22.38" y="48" width="4.75" height="4.75" fill="currentColor"/></svg>
+        </div>
+        <div class="crt-ctl">
+          <span class="crt-brand">MOONTRON <b>14″</b> MONO</span>
+          <span class="crt-ctl-r"><span class="cled"></span><span>PWR</span><span class="knob"></span><span>VOL</span></span>
+        </div>
+      </div>
+      <div class="send-row"><button class="win-btn primary send-btn" id="sendBtn" type="button"><span data-i18n="idx.crt.send">Send packet</span> <span aria-hidden="true">→</span></button></div>
+    </div>
+  </div>
+  <div class="win-status"><span data-i18n="idx.hero.status1">Ready</span><span class="grow" data-i18n="idx.hero.status2">5 peers linked · 0 uplinks · 10BASE-T</span><span data-i18n="idx.hero.status3">NUM</span></div>
+</section>
+
+<section class="diskbox" id="disks" aria-labelledby="boxTitle">
+  <div class="sec-head">
+    <div>
+      <span class="kicker"><b data-i18n="box.kicker">Disk box</b> / <span data-stat="packages">7</span> <span data-i18n="box.kickerTail">packages</span></span>
+      <h2 id="boxTitle"><span data-i18n="box.titleA">What's in</span> <em data-i18n="box.titleB">the box.</em></h2>
+    </div>
+    <p data-i18n="box.lede">Seven 3.5-inch disks, one stack. Copy the ones you need or run all of them from the master disk — every target is on board.</p>
+  </div>
+  <div class="disk-grid">
+      <a class="floppy" href="api.html#pkg-root" aria-label="moonp2p">
+        <span class="flop-shell">
+          <span class="wp-hole" aria-hidden="true"></span>
+          <span class="shutter" aria-hidden="true"></span>
+          <span class="flop-label" style="--label:#f4e8b8">
+            <span class="fl-top"><span>DISK 01 / 07</span><span>moonp2p</span></span>
+            <h3>moonp2p</h3>
+            <p data-i18n="box.root">One seed opens the whole stack: keypair, swarm, routing table and pubsub.</p>
+            <span class="fl-tags"><span>HELPER API</span><span>crate root</span></span>
+          </span>
+        </span>
+      </a>
+      <a class="floppy" href="api.html#pkg-id" aria-label="moonp2p/id">
+        <span class="flop-shell">
+          <span class="wp-hole" aria-hidden="true"></span>
+          <span class="shutter" aria-hidden="true"></span>
+          <span class="flop-label" style="--label:#cfe3d5">
+            <span class="fl-top"><span>DISK 02 / 07</span><span>moonp2p/id</span></span>
+            <h3>id</h3>
+            <p data-i18n="box.id">PeerId, Ed25519 identity and Multiaddr text/wire codecs.</p>
+            <span class="fl-tags"><span>PEERID</span><span>MULTIADDR</span></span>
+          </span>
+        </span>
+      </a>
+      <a class="floppy" href="api.html#pkg-mux" aria-label="moonp2p/mux">
+        <span class="flop-shell">
+          <span class="wp-hole" aria-hidden="true"></span>
+          <span class="shutter" aria-hidden="true"></span>
+          <span class="flop-label" style="--label:#f0d6c6">
+            <span class="fl-top"><span>DISK 03 / 07</span><span>moonp2p/mux</span></span>
+            <h3>mux</h3>
+            <p data-i18n="box.mux">Yamux frame codec and Noise XX encrypted sessions.</p>
+            <span class="fl-tags"><span>YAMUX</span><span>NOISE XX</span></span>
+          </span>
+        </span>
+      </a>
+      <a class="floppy" href="api.html#pkg-swarm" aria-label="moonp2p/swarm">
+        <span class="flop-shell">
+          <span class="wp-hole" aria-hidden="true"></span>
+          <span class="shutter" aria-hidden="true"></span>
+          <span class="flop-label" style="--label:#d7d9ec">
+            <span class="fl-top"><span>DISK 04 / 07</span><span>moonp2p/swarm</span></span>
+            <h3>swarm</h3>
+            <p data-i18n="box.swarm">Connection table, transport kinds and CRDT address-book sync.</p>
+            <span class="fl-tags"><span>SWARM</span><span>CRDT</span></span>
+          </span>
+        </span>
+      </a>
+      <a class="floppy" href="api.html#pkg-kad" aria-label="moonp2p/kad">
+        <span class="flop-shell">
+          <span class="wp-hole" aria-hidden="true"></span>
+          <span class="shutter" aria-hidden="true"></span>
+          <span class="flop-label" style="--label:#e6dcc0">
+            <span class="fl-top"><span>DISK 05 / 07</span><span>moonp2p/kad</span></span>
+            <h3>kad</h3>
+            <p data-i18n="box.kad">Kademlia XOR distance, routing table and record store.</p>
+            <span class="fl-tags"><span>KADEMLIA</span><span>XOR</span></span>
+          </span>
+        </span>
+      </a>
+      <a class="floppy" href="api.html#pkg-pubsub" aria-label="moonp2p/pubsub">
+        <span class="flop-shell">
+          <span class="wp-hole" aria-hidden="true"></span>
+          <span class="shutter" aria-hidden="true"></span>
+          <span class="flop-label" style="--label:#f4e8b8">
+            <span class="fl-top"><span>DISK 06 / 07</span><span>moonp2p/pubsub</span></span>
+            <h3>pubsub</h3>
+            <p data-i18n="box.pubsub">GossipSub v1.1 topic mesh, dedupe and forwarding.</p>
+            <span class="fl-tags"><span>GOSSIPSUB</span><span>v1.1</span></span>
+          </span>
+        </span>
+      </a>
+      <a class="floppy" href="api.html#pkg-laws" aria-label="moonp2p/laws">
+        <span class="flop-shell">
+          <span class="wp-hole" aria-hidden="true"></span>
+          <span class="shutter" aria-hidden="true"></span>
+          <span class="flop-label" style="--label:#cfe3d5">
+            <span class="fl-top"><span>DISK 07 / 07</span><span>moonp2p/laws</span></span>
+            <h3>laws</h3>
+            <p data-i18n="box.laws">Five formal invariants for moon prove.</p>
+            <span class="fl-tags"><span>5 LAWS</span><span>MOON PROVE</span></span>
+          </span>
+        </span>
+      </a>
+      <aside class="insert-card">
+        <span class="punch" aria-hidden="true"></span>
+        <span class="kicker"><b data-i18n="box.install.kicker">Install note</b></span>
+        <h3 data-i18n="box.install.h">Plug it in.</h3>
+        <p data-i18n="box.install.p">Create a MoonBit module, add the stack, then import the subpackages you call in moon.pkg.</p>
+        <ul>
+          <li data-i18n-html="box.install.li1"><code>moon add moonbitstack/moonp2p</code> — one command.</li>
+          <li data-i18n-html="box.install.li2">Import <code>moonbitstack/moonp2p</code>, then any subpackage you call.</li>
+          <li data-i18n="box.install.li3">Ships for wasm, wasm-gc, js and native.</li>
+        </ul>
+        <div class="ins-foot" data-i18n="box.install.foot">Apache-2.0 · no modem required</div>
+      </aside>
+  </div>
+</section>
+
+<section class="run" id="run" aria-labelledby="runTitle">
+  <div class="run-grid">
+    <div class="run-copy">
+      <span class="kicker"><b data-i18n="run.kicker">Boot disk</b> / AUTOEXEC.BAT</span>
+      <h2 id="runTitle" data-i18n-html="run.title">One module, <em>the whole room booted.</em></h2>
+      <p data-i18n="run.p">Every capability lives in a small MoonBit package with the same shape: seed in, real bytes out. This block derives a peer, publishes a GossipSub message and checks the message id.</p>
+      <div class="run-note"><b data-i18n="run.noteA">wasm · wasm-gc · js · native</b><span data-i18n="run.noteB">live engine on the playground</span></div>
+    </div>
+    <div class="window run-win">
+      <div class="win-bar">
+        <span class="win-title">
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="8" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 11h4M6 9v2" stroke="currentColor" stroke-width="1.2"/></svg>
+          C:\AUTOEXEC.BAT
+        </span>
+        <span class="win-ctrl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
+      </div>
+      <div class="win-body">
+        <div class="run-screen">
+<pre><span class="tc">// AUTOEXEC.BAT — one seed, two peers, one broadcast</span>
+<span class="tk">let</span> seed : <span class="tt">Bytes</span> = b<span class="ts">"\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f\x20"</span>
+<span class="tk">let</span> kp = <span class="tf">@moonp2p.keypair_from_seed</span>(seed[:])
+<span class="tk">let</span> pid = kp.<span class="tf">peer_id</span>()
+<span class="tk">let</span> ma = <span class="tf">@moonp2p.parse_multiaddr</span>((<span class="ts">"/ip4/127.0.0.1/tcp/4010/p2p/"</span> + pid.<span class="tf">to_base58</span>())[:])
+<span class="tk">let</span> gs = <span class="tf">@moonp2p.gossipsub</span>(pid)
+gs.<span class="tf">subscribe</span>(<span class="ts">"blocks"</span>)
+<span class="tk">let</span> (msg, _) = gs.<span class="tf">publish</span>(<span class="ts">"blocks"</span>, <span class="ts">1UL</span>, b<span class="ts">"blk0"</span>)
+<span class="tf">println</span>(<span class="ts">"peer  = "</span> + pid.<span class="tf">to_base58</span>())
+<span class="tf">println</span>(<span class="ts">"wire  = "</span> + ma.<span class="tf">encode</span>().<span class="tf">length</span>().<span class="tf">to_string</span>() + <span class="ts">" bytes"</span>)
+<span class="tf">println</span>(<span class="ts">"msgid = "</span> + msg.<span class="tf">message_id</span>().<span class="tf">length</span>().<span class="tf">to_string</span>() + <span class="ts">" bytes"</span>)
+
+<span class="out">peer  = QmVBgsUPEtaFT2tpJtMK26uFokxZtEAyxGwRdrtPd5acJB</span>
+<span class="out">wire  = 45 bytes</span>
+<span class="out">msgid = 32 bytes</span></pre>
+        </div>
+      </div>
+      <div class="win-status"><span>MS-DOS shell</span><span class="grow">moonp2p.exe · exit code 0</span><span>CAPS</span></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="taskbar">
+  <div class="taskbar-in">
+    <a class="start-btn" href="index.html">
+      <svg class="logo-svg" viewBox="0 0 64 64" width="24" height="24" aria-hidden="true" focusable="false"><path class="h" d="M8 8H26.62V13.33H13.33V23.94H8Z"/><path class="i" d="M37.31 13.28A7.97 7.97 0 1 1 53.25 13.28A7.97 7.97 0 1 1 37.31 13.28Z M42.61 13.28A2.67 2.67 0 1 0 47.95 13.28A2.67 2.67 0 1 0 42.61 13.28Z" fill-rule="evenodd"/><path class="i" d="M10.69 34.65A7.97 7.97 0 1 1 26.63 34.65A7.97 7.97 0 1 1 10.69 34.65Z M15.99 34.65A2.67 2.67 0 1 0 21.33 34.65A2.67 2.67 0 1 0 15.99 34.65Z" fill-rule="evenodd"/><path class="i" d="M34.69 34.62A10.62 10.62 0 0 1 55.93 34.62H50.62A5.31 5.31 0 0 0 40 34.62Z" fill-rule="evenodd"/><path class="i" d="M8.01 55.94A10.62 10.62 0 0 1 29.25 55.94H23.94A5.31 5.31 0 0 0 13.32 55.94Z" fill-rule="evenodd"/><path class="c" d="M50.61 40H55.94V55.94H37.31V50.61H50.61Z"/></svg>
+      <span>moonp2p</span>
+    </a>
+    <span class="slug" aria-hidden="true"></span>
+    <a class="task-btn" class="active" href="index.html">MOONP2P.EXE</a>
+    <a class="task-btn" href="guide.html">GUIDE</a>
+    <a class="task-btn" href="api.html">API</a>
+    <a class="task-btn" href="playground.html">PLAYGROUND</a>
+    <a class="task-btn" href="https://github.com/moonbitstack/moonp2p" target="_blank" rel="noopener">GitHub</a>
+    <span class="tray">
+      <i aria-hidden="true"></i><span data-i18n="tray.link">LINK</span>
+      <span class="tray-clock">--:--</span>
+      <span class="egg-slot" title="Glyph Two — easter egg"><svg class="egg-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 4H31.94V24.75H4ZM8.8 8.8H27.14V19.95H8.8Z" fill="currentColor" fill-rule="evenodd"/><path d="M32 32H59.94V52.75H32ZM36.8 36.8H55.14V47.95H36.8Z" fill="currentColor" fill-rule="evenodd"/><path d="M46.38 4H59.94V17.5H55.14V8.8H46.38Z" fill="currentColor" fill-rule="evenodd"/><path d="M4 39.19H8.8V47.95H17.56V52.75H4Z" fill="currentColor" fill-rule="evenodd"/><rect x="12" y="27.19" width="11.94" height="4.75" fill="currentColor"/><rect x="40" y="55.19" width="11.94" height="4.75" fill="currentColor"/><rect x="36.82" y="4" width="4.75" height="4.75" fill="currentColor"/><rect x="55.19" y="22.4" width="4.75" height="4.75" fill="currentColor"/><rect x="4" y="29.6" width="4.75" height="4.75" fill="currentColor"/><rect x="22.38" y="48" width="4.75" height="4.75" fill="currentColor"/></svg></span>
+    </span>
+    <div class="foot-note"><span data-i18n="foot.note">moonp2p · Apache-2.0 · moonbitstack/moonp2p</span></div>
+  </div>
+</footer>
+
+<div class="dialog" id="displayDialog" role="dialog" aria-modal="true" aria-labelledby="dispTitle">
+  <div class="window dialog-win">
+    <div class="win-bar">
+      <span class="win-title" id="dispTitle">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 11h4M6 9v2" stroke="currentColor" stroke-width="1.2"/></svg>
+        <span data-i18n="disp.title">Display properties</span>
+      </span>
+      <button class="win-btn mini" type="button" data-close-dialog aria-label="Close">×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-group">
+        <h3 data-i18n="disp.appearance">Appearance</h3>
+        <label class="radio-row"><input type="radio" name="themeMode" value="system" checked><span data-i18n="disp.system">Follow system</span><small data-i18n="disp.systemHint">Dark when the OS is dark</small></label>
+        <label class="radio-row"><input type="radio" name="themeMode" value="light"><span data-i18n="disp.light">Daylight (light)</span><small data-i18n="disp.lightHint">Beige panels · teal desk</small></label>
+        <label class="radio-row"><input type="radio" name="themeMode" value="dark"><span data-i18n="disp.dark">CRT (dark)</span><small data-i18n="disp.darkHint">Night room · phosphor terminal</small></label>
+        <label class="radio-row"><input type="radio" name="themeMode" value="scheduled"><span data-i18n="disp.scheduled">Scheduled · 07:00–19:00</span><small data-i18n="disp.scheduledHint">Day/night by the time zone below</small></label>
+      </div>
+      <div class="dialog-group">
+        <label class="check-row"><input type="checkbox" id="dispMono"><span data-i18n="disp.mono">Black &amp; white (1-bit)</span><small data-i18n="disp.monoHint">Monochrome palette</small></label>
+        <label class="form-col" for="dispTz"><span data-i18n="disp.tz">IANA time zone</span>
+          <input class="field" id="dispTz" name="tz" type="text" autocomplete="off" spellcheck="false" placeholder="Asia/Shanghai" list="tzList">
+          <datalist id="tzList">
+            <option value="UTC"></option><option value="Asia/Shanghai"></option><option value="Asia/Tokyo"></option><option value="Europe/London"></option><option value="America/New_York"></option><option value="America/Los_Angeles"></option>
+          </datalist>
+        </label>
+        <p class="hint" data-i18n="disp.tzHint">The scheduled mode and the taskbar clock use this zone. Defaults to the browser's zone.</p>
+      </div>
+      <div class="dialog-foot">
+        <span class="status" id="dispStatus"></span>
+        <button class="win-btn" type="button" data-close-dialog data-i18n="disp.close">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+const seedHex = (i) => Array.from({ length: 32 }, (_, j) => ((i * 37 + j * 7 + 11) & 0xff).toString(16).padStart(2, "0")).join("");
+const HEXD = "0123456789abcdef";
+function hexOf(text){
+  const b = new TextEncoder().encode(text);
+  let s = "";
+  for (const x of b) s += HEXD[x >> 4] + HEXD[x & 15];
+  return s;
+}
+const crt = document.getElementById("crtLines");
+const screen = document.getElementById("crtScreen");
+const hub = document.getElementById("hub");
+const hubStat = document.getElementById("hubStat");
+const hubStatText = document.getElementById("hubStatText");
+const sendBtn = document.getElementById("sendBtn");
+const portsEl = document.getElementById("ports");
+let selected = 0, busy = false, api = null;
+let peers = [];            /* {peerId, ma, wireHex, wireBytes} */
+let gossipReady = false;
+let lastPacket = null, packetCount = 0;
+
+function flashScreen(){
+  if (!screen) return;
+  screen.classList.remove("flash");
+  void screen.offsetWidth;
+  screen.classList.add("flash");
+  setTimeout(() => screen.classList.remove("flash"), 220);
+}
+function lines(arr){
+  crt.innerHTML = arr.map((l, i) => `<span class="${l[1] || ""}">${l[0]}${i === arr.length - 1 ? '<span class="crt-cur"></span>' : ""}</span>`).join("\n");
+}
+function renderPort(){
+  const p = peers[selected];
+  const arr = [
+    [`C:\\MOONP2P> select port 0${selected + 1}`, "cd"],
+    [`peer_id  ${p.peerId}`],
+    [`multiaddr ${p.ma}`],
+    [`wire     ${p.wireBytes} B  // ${p.wireHex.slice(0, 29)}…`],
+    [`link     tcp · yamux · noise xx`],
+    [`C:\\MOONP2P>`]
+  ];
+  lines(arr);
+  flashScreen();
+  hubStatText.textContent = "PORT 0" + (selected + 1) + " SELECTED";
+}
+function selectPort(i){
+  if (busy || i === selected || !peers[i]) return;
+  selected = i;
+  portsEl.querySelectorAll(".port.on").forEach((b, k) => {
+    const on = k === i;
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  renderPort();
+}
+function ensureGossip(){
+  if (gossipReady) return;
+  for (let i = 0; i < peers.length; i++){
+    api.moonp2p_gossip_create("n" + i, seedHex(i + 1));
+    api.moonp2p_gossip_subscribe("n" + i, "lan");
+  }
+  for (let i = 0; i < peers.length; i++){
+    for (let j = 0; j < peers.length; j++){
+      if (i !== j) api.moonp2p_gossip_graft("n" + i, "lan", seedHex(j + 1));
+    }
+  }
+  gossipReady = true;
+}
+function sendPacket(){
+  if (busy || !api) return;
+  busy = true; sendBtn.disabled = true;
+  hub.classList.add("tx");
+  hubStat.classList.add("tx");
+  hubStatText.textContent = "TX · broadcasting";
+  flashScreen();
+  ensureGossip();
+  const data = "lan-packet-" + (packetCount++);
+  const pub = JSON.parse(api.moonp2p_gossip_publish("n" + selected, "lan", data));
+  const peerIndex = new Map(peers.map((p, i) => [p.peerId, i]));
+  let delivered = 0, dropped = 0;
+  for (const targetId of pub.targets){
+    const idx = peerIndex.get(targetId);
+    if (idx === undefined) continue;
+    const res = JSON.parse(api.moonp2p_gossip_deliver("n" + idx, "n" + selected));
+    if (res.delivered) delivered++; else dropped++;
+  }
+  const p = peers[selected];
+  const arr = [
+    [`C:\\MOONP2P> send "${data}"`, "cd"],
+    [`peer_id  ${p.peerId}`],
+    [`broadcast topic lan → ${pub.targets.length} mesh targets`],
+    [`msgid    ${pub.messageIdHex.slice(0, 32)}…`],
+    [`result   ${delivered} delivered · ${dropped} duplicate${dropped === 1 ? "" : "s"} dropped by receive()`],
+    [`C:\\MOONP2P>`]
+  ];
+  lines(arr);
+  setTimeout(() => {
+    hub.classList.remove("tx");
+    hubStat.classList.remove("tx");
+    hubStatText.textContent = "Packet ready";
+    flashScreen();
+    busy = false; sendBtn.disabled = false;
+  }, 1100);
+}
+
+async function boot(){
+  try { api = await import("./engine/moonp2p.js"); } catch (e) { api = null; }
+  if (!api){ hubStatText.textContent = "ENGINE OFFLINE"; return; }
+  const ids = [];
+  for (let i = 0; i < 5; i++){
+    const seed = seedHex(i + 1);
+    const pr = JSON.parse(api.moonp2p_peer_from_seed(seed));
+    const ma = JSON.parse(api.moonp2p_parse_multiaddr(`/ip4/127.0.0.1/tcp/${4010 + i}/p2p/${pr.peerId}`));
+    peers.push({ peerId: pr.peerId, ma: ma.text, wireHex: ma.wireHex, wireBytes: ma.wireBytes });
+  }
+  portsEl.querySelectorAll(".port.on").forEach((b, i) => b.addEventListener("click", () => selectPort(i)));
+  sendBtn.addEventListener("click", sendPacket);
+  selected = 0;
+  renderPort();
+  hubStatText.textContent = "PORT 01 SELECTED";
+}
+boot();
+</script>
+
+</body>
+</html>
