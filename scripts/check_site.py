@@ -66,7 +66,7 @@ def check_pages():
             if 'xmlns="' in svg:
                 fail(f"{name}: favicon data URI must use single quotes")
         # header + footer repository entries
-        if text.count(REPO) < 3:
+        if text.count(REPO) < 2:
             fail(f"{name}: expected GitHub entry in header and footer (found {text.count(REPO)} links)")
         for target in PAGE_LINKS:
             if target not in text:

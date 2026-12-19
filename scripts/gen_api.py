@@ -305,7 +305,6 @@ def build():
       <button class="win-btn mini" id="displayBtn" type="button" aria-haspopup="dialog" aria-controls="displayDialog"><span data-i18n="ctrl.display">Display</span> · <span id="displayReadout">AUTO</span></button>
       <button class="win-btn mini" id="monoBtn" type="button" aria-pressed="false" title="Black &amp; white mode"><span data-i18n="ctrl.bw">B&amp;W</span></button>
       <button class="win-btn mini" id="langBtn" type="button" aria-label="Language">中文</button>
-      <a class="win-btn mini gh" href="{REPO}" target="_blank" rel="noopener" aria-label="GitHub repository">GitHub</a>
     </div>
   </div>
 </header>
