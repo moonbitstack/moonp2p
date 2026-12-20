@@ -117,6 +117,10 @@ test "readme_mux" {
 moon run src/examples/01-p2p-mesh --target native
 ```
 
+## Conformance
+
+CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, and runs a parallel `conformance` job covering `moon prove src/laws` formal invariants, `scripts/verify_p2p_ref.py`, `moon test` conformance suite.
+
 ## License
 
 Apache-2.0.
