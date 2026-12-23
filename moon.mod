@@ -1,6 +1,6 @@
 name = "moonbitstack/moonp2p"
 
-version = "0.1.3"
+version = "0.2.0"
 
 readme = "README.md"
 
@@ -16,7 +16,9 @@ keywords = [
   "noise",
   "kademlia",
   "gossipsub",
-  "moonbit",
+  "rust-libp2p",
+  "go-libp2p",
+  "js-libp2p",
 ]
 
 description = "libp2p networking stack: PeerId/Multiaddr, Yamux/Noise XX mux, Swarm CRDT peer-state sync, Kademlia DHT and GossipSub v1.1."
