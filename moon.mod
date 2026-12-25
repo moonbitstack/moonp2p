@@ -1,6 +1,6 @@
 name = "moonbitstack/moonp2p"
 
-version = "0.2.1"
+version = "0.2.2"
 
 readme = "README.md"
 
@@ -33,7 +33,7 @@ import {
   "moonbitstack/moonnet@0.5.1",
   "moonbitstack/moontls@0.11.1",
   "moonbitstack/moonquic@0.5.1",
-  "moonbitstack/moonrtc@0.2.1",
+  "moonbitstack/moonrtc@0.2.2",
   "moonbitstack/moondns@0.2.1",
-  "moonbitstack/mooncrdt@0.2.1",
+  "moonbitstack/mooncrdt@0.2.2",
 }
