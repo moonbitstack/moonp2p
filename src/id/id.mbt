@@ -90,6 +90,12 @@ pub(all) enum Protocol {
   Udp(Int32)
   QuicV1
   Dns(String)
+  Dns4(String)
+  Dns6(String)
+  Dnsaddr(String)
+  Ws
+  Wss
+  WebRtcDirect
   P2p(PeerId)
 }
 
@@ -188,6 +194,39 @@ pub fn Multiaddr::parse(s : StringView) -> Multiaddr raise IdError {
         protos.push(Protocol::Dns(parts[i + 1]))
         i = i + 2
       }
+      "dns4" => {
+        if i + 1 >= parts.length() {
+          raise InvalidMultiaddr("missing dns4 host")
+        }
+        protos.push(Protocol::Dns4(parts[i + 1]))
+        i = i + 2
+      }
+      "dns6" => {
+        if i + 1 >= parts.length() {
+          raise InvalidMultiaddr("missing dns6 host")
+        }
+        protos.push(Protocol::Dns6(parts[i + 1]))
+        i = i + 2
+      }
+      "dnsaddr" => {
+        if i + 1 >= parts.length() {
+          raise InvalidMultiaddr("missing dnsaddr host")
+        }
+        protos.push(Protocol::Dnsaddr(parts[i + 1]))
+        i = i + 2
+      }
+      "ws" => {
+        protos.push(Protocol::Ws)
+        i = i + 1
+      }
+      "wss" => {
+        protos.push(Protocol::Wss)
+        i = i + 1
+      }
+      "webrtc-direct" => {
+        protos.push(Protocol::WebRtcDirect)
+        i = i + 1
+      }
       "p2p" => {
         if i + 1 >= parts.length() {
           raise InvalidMultiaddr("missing peer id")
@@ -214,6 +253,12 @@ pub fn Multiaddr::to_string(self : Multiaddr) -> String {
       Udp(port) => buf.write_string("/udp/" + port.to_string())
       QuicV1 => buf.write_string("/quic-v1")
       Dns(h) => buf.write_string("/dns/" + h)
+      Dns4(h) => buf.write_string("/dns4/" + h)
+      Dns6(h) => buf.write_string("/dns6/" + h)
+      Dnsaddr(h) => buf.write_string("/dnsaddr/" + h)
+      Ws => buf.write_string("/ws")
+      Wss => buf.write_string("/wss")
+      WebRtcDirect => buf.write_string("/webrtc-direct")
       P2p(pid) => buf.write_string("/p2p/" + pid.to_base58())
     }
   }
@@ -249,6 +294,27 @@ pub fn Multiaddr::encode(self : Multiaddr) -> Bytes {
         @leb128.write(buf, hb.length().to_uint64())
         buf.write_bytesview(hb[:])
       }
+      Dns4(h) => {
+        @leb128.write(buf, 54UL)
+        let hb = @utf8.encode(h)
+        @leb128.write(buf, hb.length().to_uint64())
+        buf.write_bytesview(hb[:])
+      }
+      Dns6(h) => {
+        @leb128.write(buf, 55UL)
+        let hb = @utf8.encode(h)
+        @leb128.write(buf, hb.length().to_uint64())
+        buf.write_bytesview(hb[:])
+      }
+      Dnsaddr(h) => {
+        @leb128.write(buf, 56UL)
+        let hb = @utf8.encode(h)
+        @leb128.write(buf, hb.length().to_uint64())
+        buf.write_bytesview(hb[:])
+      }
+      Ws => @leb128.write(buf, 477UL)
+      Wss => @leb128.write(buf, 478UL)
+      WebRtcDirect => @leb128.write(buf, 280UL)
       P2p(pid) => {
         @leb128.write(buf, 421UL)
         @leb128.write(buf, pid.multihash.length().to_uint64())
@@ -311,7 +377,7 @@ pub fn Multiaddr::decode(bs : BytesView) -> Multiaddr raise IdError {
         pos = pos + 2
       }
       461UL => protos.push(Protocol::QuicV1)
-      53UL => {
+      53UL | 54UL | 55UL | 56UL => {
         let (slen, su) = @leb128.decode(bs, at=pos) catch {
           _ => raise InvalidMultiaddr("bad dns length")
         }
@@ -323,9 +389,18 @@ pub fn Multiaddr::decode(bs : BytesView) -> Multiaddr raise IdError {
         let host = @utf8.decode(bs[pos:pos + l]) catch {
           _ => raise InvalidMultiaddr("bad dns utf8")
         }
-        protos.push(Protocol::Dns(host))
+        let seg = match code {
+          53UL => Protocol::Dns(host)
+          54UL => Protocol::Dns4(host)
+          55UL => Protocol::Dns6(host)
+          _ => Protocol::Dnsaddr(host)
+        }
+        protos.push(seg)
         pos = pos + l
       }
+      280UL => protos.push(Protocol::WebRtcDirect)
+      477UL => protos.push(Protocol::Ws)
+      478UL => protos.push(Protocol::Wss)
       421UL => {
         let (plen, pu) = @leb128.decode(bs, at=pos) catch {
           _ => raise InvalidMultiaddr("bad p2p length")
@@ -342,4 +417,17 @@ pub fn Multiaddr::decode(bs : BytesView) -> Multiaddr raise IdError {
     }
   }
   { protocols: protos, }
+}
+
+///|
+/// Parse a libp2p DNSADDR TXT record payload (`dnsaddr=/ip4/...`).
+pub fn parse_dnsaddr_txt(txt : BytesView) -> Multiaddr raise IdError {
+  let raw = @utf8.decode(txt) catch {
+    _ => raise InvalidMultiaddr("non-utf8 dnsaddr txt")
+  }
+  let trimmed = raw.trim(chars=" \t\r\n").to_owned()
+  if !trimmed.has_prefix("dnsaddr=") {
+    raise InvalidMultiaddr("missing dnsaddr= prefix")
+  }
+  Multiaddr::parse(trimmed[8:])
 }

@@ -8,10 +8,38 @@ import {
 }
 
 // Values
+pub fn decode_autonat_dial(BytesView) -> Array[@id.Multiaddr] raise SwarmError
+
+pub fn decode_autonat_response(BytesView) -> AutoNatResponse raise SwarmError
+
+pub fn encode_autonat_dial(Array[@id.Multiaddr]) -> Bytes
+
+pub fn encode_autonat_response(AutoNatResponse) -> Bytes
+
+pub fn ping_payload(BytesView) -> Bytes raise SwarmError
+
+pub let protocol_autonat : String
+
+pub let protocol_identify : String
+
+pub let protocol_ping : String
+
+pub fn verify_ping(BytesView, BytesView) -> Bool
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror SwarmError {
+  Malformed(String)
+  InvalidPingLength(Int32)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AutoNatResponse {
+  status : NatStatus
+  text : String
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct IdentifyInfo {
   protocol_version : String
@@ -19,11 +47,21 @@ pub(all) struct IdentifyInfo {
   listen_addrs : Array[@id.Multiaddr]
   protocols : Array[String]
 }
+pub fn IdentifyInfo::decode(BytesView) -> Self raise SwarmError
+pub fn IdentifyInfo::encode(Self) -> Bytes
+
+#derive(Eq, @debug.Debug)
+pub(all) enum NatStatus {
+  Unknown
+  Public(@id.Multiaddr)
+  Private
+}
 
 pub struct Swarm {
   local_id : @id.PeerId
   peers : Map[String, Array[@id.Multiaddr]]
   state : @doc.DocCrdt
+  transports : Array[&Transport]
 }
 pub fn Swarm::add_peer_addr(Self, @id.PeerId, @id.Multiaddr, now_ms? : UInt64) -> Unit
 pub fn Swarm::apply_state_delta(Self, BytesView) -> Bool
@@ -31,6 +69,8 @@ pub fn Swarm::export_state_delta(Self, Self) -> Bytes
 pub fn Swarm::get_synced_addr(Self, @id.PeerId) -> String?
 pub fn Swarm::new(@id.PeerId) -> Self
 pub fn Swarm::peer_count(Self) -> Int32
+pub fn Swarm::register_transport(Self, &Transport) -> Unit
+pub fn Swarm::select_transport(Self, @id.Multiaddr) -> TransportKind?
 
 #derive(Eq, @debug.Debug)
 pub(all) enum TransportKind {

@@ -45,7 +45,7 @@
   <div class="win-bar">
     <span class="win-title">
       <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="8" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 11 H8 M6 9 V11" stroke="currentColor" stroke-width="1.2"/></svg>
-      API_REF.HTML — 63 PUBLIC ITEMS ACROSS 7 PACKAGES
+      API_REF.HTML — 77 PUBLIC ITEMS ACROSS 7 PACKAGES
     </span>
     <span class="win-ctrl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
   </div>
@@ -53,13 +53,13 @@
     <div class="api-tools">
       <label for="apiFilter" data-i18n="api.filter">Filter</label>
       <input class="field" id="apiFilter" type="search" spellcheck="false" autocomplete="off" data-i18n-ph="api.filterPh" placeholder="Filter by name or signature…">
-      <span class="api-count"><span id="apiCount">63 / 63</span> <span data-i18n="api.note">items</span></span>
+      <span class="api-count"><span id="apiCount">77 / 77</span> <span data-i18n="api.note">items</span></span>
     </div>
     <nav class="api-jump" aria-label="Packages">
       <a href="#pkg-root">moonp2p <span>5</span></a>
-      <a href="#pkg-id">moonp2p/id <span>16</span></a>
+      <a href="#pkg-id">moonp2p/id <span>17</span></a>
       <a href="#pkg-mux">moonp2p/mux <span>10</span></a>
-      <a href="#pkg-swarm">moonp2p/swarm <span>10</span></a>
+      <a href="#pkg-swarm">moonp2p/swarm <span>23</span></a>
       <a href="#pkg-kad">moonp2p/kad <span>8</span></a>
       <a href="#pkg-pubsub">moonp2p/pubsub <span>9</span></a>
       <a href="#pkg-laws">moonp2p/laws <span>5</span></a>
@@ -118,8 +118,14 @@
         <span class="win-ctrl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
       </div>
       <div class="win-body">
-        <div class="api-pkg-head"><h2 id="pk-id">moonp2p/id</h2><span>16 items</span></div>
+        <div class="api-pkg-head"><h2 id="pk-id">moonp2p/id</h2><span>17 items</span></div>
         <p class="api-desc" style="margin-bottom:6px">PeerId, Ed25519 keypairs and Multiaddr text/wire codecs.</p>
+        <div class="api-group-label" data-i18n="api.kindValue">Values</div>
+        <div class="api-item" id="id-parse-dnsaddr-txt" data-name="parse_dnsaddr_txt pub fn parse_dnsaddr_txt(BytesView) -&gt; Multiaddr raise IdError">
+          <pre class="api-sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">parse_dnsaddr_txt</span>(BytesView) -&gt; Multiaddr <span class="kw">raise</span> IdError</code></pre>
+          <span class="api-name">fn · parse_dnsaddr_txt</span>
+<div class="api-desc">Parse a libp2p DNSADDR TXT record payload (`dnsaddr=/ip4/...`).</div>
+        </div>
         <div class="api-group-label" data-i18n="api.kindError">Errors</div>
         <div class="api-item" id="id-iderror" data-name="IdError pub(all) suberror IdError { InvalidPeerId(String) InvalidMultiaddr(String) CryptoFailed(String) }">
           <pre class="api-sig"><code><span class="kw">pub</span>(all) <span class="kw">suberror</span> IdError {
@@ -208,7 +214,7 @@ multihash : <span class="ty">Bytes</span>
           <span class="api-name">method · PeerId::to_base58</span>
 <div class="api-desc">Encode the multihash as a base58btc string.</div>
         </div>
-        <div class="api-item" id="id-protocol" data-name="Protocol pub(all) enum Protocol { Ip4(@moonip.Addr) Ip6(@moonip.Addr) Tcp(Int32) Udp(Int32) QuicV1 Dns(String) P2p(PeerId) }">
+        <div class="api-item" id="id-protocol" data-name="Protocol pub(all) enum Protocol { Ip4(@moonip.Addr) Ip6(@moonip.Addr) Tcp(Int32) Udp(Int32) QuicV1 Dns(String) Dns4(String) Dns6(String) Dnsaddr(String) Ws Wss WebRtcDirect P2p(PeerId) }">
           <pre class="api-sig"><code><span class="kw">pub</span>(all) <span class="kw">enum</span> Protocol {
 Ip4(@moonip.Addr)
 Ip6(@moonip.Addr)
@@ -216,6 +222,12 @@ Tcp(Int32)
 Udp(Int32)
 QuicV1
 Dns(String)
+Dns4(String)
+Dns6(String)
+Dnsaddr(String)
+Ws
+Wss
+WebRtcDirect
 P2p(PeerId)
 }</code></pre>
           <span class="api-name">type · Protocol</span>
@@ -320,9 +332,57 @@ GoAway
         <span class="win-ctrl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
       </div>
       <div class="win-body">
-        <div class="api-pkg-head"><h2 id="pk-swarm">moonp2p/swarm</h2><span>10 items</span></div>
+        <div class="api-pkg-head"><h2 id="pk-swarm">moonp2p/swarm</h2><span>23 items</span></div>
         <p class="api-desc" style="margin-bottom:6px">Swarm peer-address book backed by a CRDT document, plus transport metadata.</p>
+        <div class="api-group-label" data-i18n="api.kindValue">Values</div>
+        <div class="api-item" id="swarm-decode-autonat-dial" data-name="decode_autonat_dial pub fn decode_autonat_dial(BytesView) -&gt; Array[@id.Multiaddr] raise SwarmError">
+          <pre class="api-sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">decode_autonat_dial</span>(BytesView) -&gt; Array[@id.Multiaddr] <span class="kw">raise</span> SwarmError</code></pre>
+          <span class="api-name">fn · decode_autonat_dial</span>
+<div class="api-desc">Decode an AutoNAT dial request back into candidate multiaddrs.</div>
+        </div>
+        <div class="api-item" id="swarm-decode-autonat-response" data-name="decode_autonat_response pub fn decode_autonat_response(BytesView) -&gt; AutoNatResponse raise SwarmError">
+          <pre class="api-sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">decode_autonat_response</span>(BytesView) -&gt; AutoNatResponse <span class="kw">raise</span> SwarmError</code></pre>
+          <span class="api-name">fn · decode_autonat_response</span>
+<div class="api-desc">Decode an AutoNAT response wire payload.</div>
+        </div>
+        <div class="api-item" id="swarm-encode-autonat-dial" data-name="encode_autonat_dial pub fn encode_autonat_dial(Array[@id.Multiaddr]) -&gt; Bytes">
+          <pre class="api-sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">encode_autonat_dial</span>(Array[@id.Multiaddr]) -&gt; Bytes</code></pre>
+          <span class="api-name">fn · encode_autonat_dial</span>
+<div class="api-desc">Encode an AutoNAT dial request containing candidate multiaddrs.</div>
+        </div>
+        <div class="api-item" id="swarm-encode-autonat-response" data-name="encode_autonat_response pub fn encode_autonat_response(AutoNatResponse) -&gt; Bytes">
+          <pre class="api-sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">encode_autonat_response</span>(AutoNatResponse) -&gt; Bytes</code></pre>
+          <span class="api-name">fn · encode_autonat_response</span>
+<div class="api-desc">Encode an AutoNAT response (`0=Unknown`, `1=Public(addr)`, `2=Private`).</div>
+        </div>
+        <div class="api-item" id="swarm-ping-payload" data-name="ping_payload pub fn ping_payload(BytesView) -&gt; Bytes raise SwarmError">
+          <pre class="api-sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">ping_payload</span>(BytesView) -&gt; Bytes <span class="kw">raise</span> SwarmError</code></pre>
+          <span class="api-name">fn · ping_payload</span>
+<div class="api-desc">Validate and clone a 32-byte `/ipfs/ping/1.0.0` ping payload.</div>
+        </div>
+        <div class="api-item" id="swarm-verify-ping" data-name="verify_ping pub fn verify_ping(BytesView, BytesView) -&gt; Bool">
+          <pre class="api-sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">verify_ping</span>(BytesView, BytesView) -&gt; Bool</code></pre>
+          <span class="api-name">fn · verify_ping</span>
+<div class="api-desc">Verify that a remote peer echoed the exact 32-byte `/ipfs/ping/1.0.0` payload.</div>
+        </div>
+        <div class="api-group-label" data-i18n="api.kindError">Errors</div>
+        <div class="api-item" id="swarm-swarmerror" data-name="SwarmError pub(all) suberror SwarmError { Malformed(String) InvalidPingLength(Int32) }">
+          <pre class="api-sig"><code><span class="kw">pub</span>(all) <span class="kw">suberror</span> SwarmError {
+Malformed(String)
+InvalidPingLength(Int32)
+}</code></pre>
+          <span class="api-name">error · SwarmError</span>
+<div class="api-desc">Errors raised while decoding Swarm control protocols (Identify, Ping, AutoNAT).</div>
+        </div>
         <div class="api-group-label" data-i18n="api.kindType">Types & methods</div>
+        <div class="api-item" id="swarm-autonatresponse" data-name="AutoNatResponse pub(all) struct AutoNatResponse { status : NatStatus text : String }">
+          <pre class="api-sig"><code><span class="kw">pub</span>(all) <span class="kw">struct</span> AutoNatResponse {
+status : <span class="ty">NatStatus</span>
+text : <span class="ty">String</span>
+}</code></pre>
+          <span class="api-name">type · AutoNatResponse</span>
+<div class="api-desc">AutoNAT dial response message.</div>
+        </div>
         <div class="api-item" id="swarm-identifyinfo" data-name="IdentifyInfo pub(all) struct IdentifyInfo { protocol_version : String agent_version : String listen_addrs : Array[@id.Multiaddr] protocols : Array[String] }">
           <pre class="api-sig"><code><span class="kw">pub</span>(all) <span class="kw">struct</span> IdentifyInfo {
 protocol_version : <span class="ty">String</span>
@@ -331,16 +391,36 @@ listen_addrs : Array[@id.Multiaddr]
 protocols : Array[String]
 }</code></pre>
           <span class="api-name">type · IdentifyInfo</span>
-<div class="api-desc">Identify payload reported by a remote peer.</div>
+<div class="api-desc">Identify payload reported by a remote peer (`/ipfs/id/1.0.0`).</div>
         </div>
-        <div class="api-item" id="swarm-swarm" data-name="Swarm pub struct Swarm { local_id : @id.PeerId peers : Map[String, Array[@id.Multiaddr]] state : @doc.DocCrdt }">
+        <div class="api-item" id="swarm-identifyinfo-decode" data-name="IdentifyInfo::decode pub fn IdentifyInfo::decode(BytesView) -&gt; Self raise SwarmError">
+          <pre class="api-sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">IdentifyInfo::decode</span>(BytesView) -&gt; Self <span class="kw">raise</span> SwarmError</code></pre>
+          <span class="api-name">method · IdentifyInfo::decode</span>
+<div class="api-desc">Decode a libp2p `/ipfs/id/1.0.0` Identify protobuf payload.</div>
+        </div>
+        <div class="api-item" id="swarm-identifyinfo-encode" data-name="IdentifyInfo::encode pub fn IdentifyInfo::encode(Self) -&gt; Bytes">
+          <pre class="api-sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">IdentifyInfo::encode</span>(Self) -&gt; Bytes</code></pre>
+          <span class="api-name">method · IdentifyInfo::encode</span>
+<div class="api-desc">Encode an `IdentifyInfo` payload using canonical libp2p protobuf wire field tags (2 = listenAddrs, 3 = protocols, 5 = protocolVersion, 6 = agentVersion).</div>
+        </div>
+        <div class="api-item" id="swarm-natstatus" data-name="NatStatus pub(all) enum NatStatus { Unknown Public(@id.Multiaddr) Private }">
+          <pre class="api-sig"><code><span class="kw">pub</span>(all) <span class="kw">enum</span> NatStatus {
+Unknown
+Public(@id.Multiaddr)
+Private
+}</code></pre>
+          <span class="api-name">type · NatStatus</span>
+<div class="api-desc">Reachability status reported by `/libp2p/autonat/1.0.0`.</div>
+        </div>
+        <div class="api-item" id="swarm-swarm" data-name="Swarm pub struct Swarm { local_id : @id.PeerId peers : Map[String, Array[@id.Multiaddr]] state : @doc.DocCrdt transports : Array[&amp;Transport] }">
           <pre class="api-sig"><code><span class="kw">pub</span> <span class="kw">struct</span> Swarm {
 local_id : @id.PeerId
 peers : Map[String, Array[@id.Multiaddr]]
 state : @doc.DocCrdt
+transports : Array[&amp;Transport]
 }</code></pre>
           <span class="api-name">type · Swarm</span>
-<div class="api-desc">Peer connection manager and CRDT-synced address book.</div>
+<div class="api-desc">Peer connection manager, transport selector, and CRDT-synced address book.</div>
         </div>
         <div class="api-item" id="swarm-swarm-add-peer-addr" data-name="Swarm::add_peer_addr pub fn Swarm::add_peer_addr(Self, @id.PeerId, @id.Multiaddr, now_ms? : UInt64) -&gt; Unit">
           <pre class="api-sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">Swarm::add_peer_addr</span>(Self, @id.PeerId, @id.Multiaddr, now_ms? : <span class="ty">UInt64</span>) -&gt; Unit</code></pre>
@@ -371,6 +451,16 @@ state : @doc.DocCrdt
           <pre class="api-sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">Swarm::peer_count</span>(Self) -&gt; Int32</code></pre>
           <span class="api-name">method · Swarm::peer_count</span>
 <div class="api-desc">Number of peers with at least one stored address.</div>
+        </div>
+        <div class="api-item" id="swarm-swarm-register-transport" data-name="Swarm::register_transport pub fn Swarm::register_transport(Self, &amp;Transport) -&gt; Unit">
+          <pre class="api-sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">Swarm::register_transport</span>(Self, &amp;Transport) -&gt; Unit</code></pre>
+          <span class="api-name">method · Swarm::register_transport</span>
+<div class="api-desc">Register a dialable transport on this Swarm.</div>
+        </div>
+        <div class="api-item" id="swarm-swarm-select-transport" data-name="Swarm::select_transport pub fn Swarm::select_transport(Self, @id.Multiaddr) -&gt; TransportKind?">
+          <pre class="api-sig"><code><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">Swarm::select_transport</span>(Self, @id.Multiaddr) -&gt; TransportKind?</code></pre>
+          <span class="api-name">method · Swarm::select_transport</span>
+<div class="api-desc">Select the first registered transport capable of dialing `addr`.</div>
         </div>
         <div class="api-item" id="swarm-transportkind" data-name="TransportKind pub(all) enum TransportKind { Tcp Quic WebRtc }">
           <pre class="api-sig"><code><span class="kw">pub</span>(all) <span class="kw">enum</span> TransportKind {

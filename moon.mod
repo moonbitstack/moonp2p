@@ -1,6 +1,6 @@
 name = "moonbitstack/moonp2p"
 
-version = "0.2.2"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -26,14 +26,14 @@ description = "libp2p networking stack: PeerId/Multiaddr, Yamux/Noise XX mux, Sw
 source = "src"
 
 import {
-  "moonbitstack/moonbase@0.7.0",
-  "moonbitstack/mooncrypt@0.7.1",
+  "moonbitstack/moonbase@0.8.0",
+  "moonbitstack/mooncrypt@0.8.0",
   "moonbitstack/moonip@0.3.0",
-  "moonbitstack/moonvar@0.4.0",
-  "moonbitstack/moonnet@0.5.1",
-  "moonbitstack/moontls@0.11.1",
-  "moonbitstack/moonquic@0.5.1",
-  "moonbitstack/moonrtc@0.2.2",
-  "moonbitstack/moondns@0.2.1",
-  "moonbitstack/mooncrdt@0.2.2",
+  "moonbitstack/moonvar@0.5.0",
+  "moonbitstack/moonnet@0.6.1",
+  "moonbitstack/moontls@0.12.1",
+  "moonbitstack/moonquic@0.6.1",
+  "moonbitstack/moonrtc@0.3.1",
+  "moonbitstack/moondns@0.3.1",
+  "moonbitstack/mooncrdt@0.2.3",
 }

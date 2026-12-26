@@ -8,6 +8,7 @@ import {
 }
 
 // Values
+pub fn parse_dnsaddr_txt(BytesView) -> Multiaddr raise IdError
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -52,6 +53,12 @@ pub(all) enum Protocol {
   Udp(Int32)
   QuicV1
   Dns(String)
+  Dns4(String)
+  Dns6(String)
+  Dnsaddr(String)
+  Ws
+  Wss
+  WebRtcDirect
   P2p(PeerId)
 }
 

@@ -65,3 +65,101 @@ test "peer_id, multiaddr, yamux, noise_xx, swarm crdt, kad and gossipsub" {
   assert_eq(targets, [pid_a])
   assert_false(gs.receive(msg))
 }
+
+///|
+priv struct StubQuicTransport {}
+
+///|
+impl @swarm.Transport for StubQuicTransport with fn kind(_self) {
+  @swarm.TransportKind::Quic
+}
+
+///|
+impl @swarm.Transport for StubQuicTransport with fn can_dial(_self, addr) {
+  addr.protocols.contains(@id.Protocol::QuicV1)
+}
+
+///|
+priv struct StubTcpTransport {}
+
+///|
+impl @swarm.Transport for StubTcpTransport with fn kind(_self) {
+  @swarm.TransportKind::Tcp
+}
+
+///|
+impl @swarm.Transport for StubTcpTransport with fn can_dial(_self, addr) {
+  for p in addr.protocols {
+    if p is @id.Protocol::Tcp(_) {
+      return true
+    }
+  }
+  false
+}
+
+///|
+test "multiaddr dns4/dns6/dnsaddr/ws/wss/webrtc-direct, Identify, Ping, AutoNAT, and transport dispatch" {
+  let ma1 = @id.Multiaddr::parse("/dns4/node.example/tcp/443/wss")
+  assert_eq(ma1.to_string(), "/dns4/node.example/tcp/443/wss")
+  assert_eq(@id.Multiaddr::decode(ma1.encode()[:]), ma1)
+
+  let ma2 = @id.Multiaddr::parse("/dns6/v6.example/udp/4001/quic-v1")
+  assert_eq(ma2.to_string(), "/dns6/v6.example/udp/4001/quic-v1")
+  assert_eq(@id.Multiaddr::decode(ma2.encode()[:]), ma2)
+
+  let ma3 = @id.Multiaddr::parse("/dnsaddr/bootstrap.libp2p.io")
+  assert_eq(@id.Multiaddr::decode(ma3.encode()[:]), ma3)
+
+  let ma4 = @id.Multiaddr::parse("/ip4/203.0.113.5/udp/9090/webrtc-direct")
+  assert_eq(ma4.to_string(), "/ip4/203.0.113.5/udp/9090/webrtc-direct")
+  assert_eq(@id.Multiaddr::decode(ma4.encode()[:]), ma4)
+
+  let ma5 = @id.Multiaddr::parse("/ip4/127.0.0.1/tcp/8080/ws")
+  assert_eq(@id.Multiaddr::decode(ma5.encode()[:]), ma5)
+
+  // DNSADDR TXT record parsing
+  let resolved = @id.parse_dnsaddr_txt(
+    b"dnsaddr=/dns4/node.example/tcp/443/wss"[:],
+  )
+  assert_eq(resolved, ma1)
+
+  // Identify /ipfs/id/1.0.0 protobuf round-trip
+  let info : @swarm.IdentifyInfo = {
+    protocol_version: "ipfs/0.1.0",
+    agent_version: "moonp2p/0.3.0",
+    listen_addrs: [ma1, ma2],
+    protocols: [
+      @swarm.protocol_identify, @swarm.protocol_ping, @swarm.protocol_autonat,
+    ],
+  }
+  let id_wire = info.encode()
+  let id_dec = @swarm.IdentifyInfo::decode(id_wire[:])
+  assert_eq(id_dec, info)
+
+  // Ping /ipfs/ping/1.0.0 32-byte payload codec & verification
+  let ping_bytes = Bytes::make(32, b'\x5a')
+  let p = @swarm.ping_payload(ping_bytes[:])
+  assert_true(@swarm.verify_ping(p[:], ping_bytes[:]))
+  assert_false(@swarm.verify_ping(p[:], Bytes::make(32, b'\x5b')[:]))
+
+  // AutoNAT /libp2p/autonat/1.0.0 dial + response codecs
+  let dial_wire = @swarm.encode_autonat_dial([ma1, ma4])
+  assert_eq(@swarm.decode_autonat_dial(dial_wire[:]), [ma1, ma4])
+  let nat_resp : @swarm.AutoNatResponse = {
+    status: @swarm.NatStatus::Public(ma2),
+    text: "reachable",
+  }
+  assert_eq(
+    @swarm.decode_autonat_response(@swarm.encode_autonat_response(nat_resp)[:]),
+    nat_resp,
+  )
+
+  // Swarm transport registration and dispatch
+  let seed : Bytes = b"\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f\x20"
+  let sw = @moonp2p.swarm(@moonp2p.keypair_from_seed(seed[:]).peer_id())
+  sw.register_transport(StubQuicTransport::{ })
+  sw.register_transport(StubTcpTransport::{ })
+  assert_eq(sw.select_transport(ma2), Some(@swarm.TransportKind::Quic))
+  assert_eq(sw.select_transport(ma1), Some(@swarm.TransportKind::Tcp))
+  assert_eq(sw.select_transport(ma4), None)
+}
