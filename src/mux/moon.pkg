@@ -1,6 +1,12 @@
 import {
   "moonbitstack/mooncrypt/aead/chachapoly",
   "moonbitstack/mooncrypt/hash/sha2",
+  "moonbitstack/mooncrypt/kdf/hkdf",
   "moonbitstack/mooncrypt/kex/x25519",
+  "moonbitstack/moonp2p/id",
+  "moonbitstack/moonproto/wire",
   "moonbitstack/moonvar/fixed",
+  "moonbitstack/moonvar/leb128",
+  "moonbitstack/moonward",
+  "moonbitlang/core/encoding/utf8",
 }

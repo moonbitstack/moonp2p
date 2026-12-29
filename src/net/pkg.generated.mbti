@@ -1,0 +1,48 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonp2p/net"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonp2p/id",
+  "moonbitstack/moonp2p/swarm",
+  "moonbitstack/moonsync",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct QuicTransport {
+  enable_webtransport : Bool
+}
+pub fn QuicTransport::new(enable_webtransport? : Bool) -> Self
+pub impl @swarm.Transport for QuicTransport
+
+pub struct SwarmRunner {
+  swarm : @swarm.Swarm
+  mut closed : Bool
+}
+pub fn SwarmRunner::is_closed(Self) -> Bool
+pub fn SwarmRunner::new(@id.PeerId, config? : @swarm.SwarmConfig) -> Self
+pub fn SwarmRunner::select_transport(Self, @id.Multiaddr) -> @swarm.TransportKind?
+pub impl @moonsync.AsyncClosable for SwarmRunner
+pub impl @moonsync.Closable for SwarmRunner
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TcpTransport {
+  enable_ws : Bool
+}
+pub fn TcpTransport::new(enable_ws? : Bool) -> Self
+pub impl @swarm.Transport for TcpTransport
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WebRtcTransport {
+}
+pub fn WebRtcTransport::new() -> Self
+pub impl @swarm.Transport for WebRtcTransport
+
+// Type aliases
+
+// Traits

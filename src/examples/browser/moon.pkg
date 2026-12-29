@@ -1,9 +1,9 @@
 import {
-  "moonbitstack/moonp2p",
   "moonbitstack/moonp2p/id",
   "moonbitstack/moonp2p/kad",
   "moonbitstack/moonp2p/mux",
   "moonbitstack/moonp2p/pubsub",
+  "moonbitstack/moonp2p/swarm",
   "moonbitlang/core/encoding/utf8",
 }
 

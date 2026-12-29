@@ -1,10 +1,16 @@
 import {
   "moonbitstack/moonp2p/id",
+  "moonbitstack/moonp2p/mux",
   "moonbitstack/moonp2p/swarm",
+  "moonbitstack/moonp2p/relay",
+  "moonbitstack/moonp2p/discover",
   "moonbitstack/moonp2p/kad",
   "moonbitstack/moonp2p/pubsub",
+  "moonbitstack/moonp2p/rpc",
+  "moonbitstack/moonp2p/net",
 }
 
 import {
-  "moonbitstack/moonp2p/mux",
+  "moonbitstack/moonward",
+  "moonbitstack/moonsync",
 } for "test"

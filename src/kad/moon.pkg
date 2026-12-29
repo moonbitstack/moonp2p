@@ -1,3 +1,5 @@
 import {
   "moonbitstack/moonp2p/id",
+  "moonbitstack/moonproto/wire",
+  "moonbitstack/moonward",
 }

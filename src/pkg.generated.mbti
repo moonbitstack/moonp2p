@@ -2,27 +2,209 @@
 package "moonbitstack/moonp2p"
 
 import {
+  "moonbitstack/moonp2p/discover",
   "moonbitstack/moonp2p/id",
   "moonbitstack/moonp2p/kad",
+  "moonbitstack/moonp2p/mux",
+  "moonbitstack/moonp2p/net",
   "moonbitstack/moonp2p/pubsub",
+  "moonbitstack/moonp2p/relay",
+  "moonbitstack/moonp2p/rpc",
   "moonbitstack/moonp2p/swarm",
 }
 
 // Values
-pub fn gossipsub(@id.PeerId) -> @pubsub.GossipSub
+pub fn build_mdns_announce(String, Array[@id.Multiaddr], ttl? : UInt32) -> Bytes raise @discover.DiscoverError
 
-pub fn kad(@id.PeerId) -> @kad.KadTable
+pub fn build_mdns_query() -> Bytes raise @discover.DiscoverError
 
-pub fn keypair_from_seed(BytesView) -> @id.Keypair
+pub fn cmp_distance(BytesView, BytesView) -> Int32
 
-pub fn parse_multiaddr(StringView) -> @id.Multiaddr raise @id.IdError
+pub fn decode_yamux(BytesView) -> @mux.YamuxFrame raise @mux.MuxError
 
-pub fn swarm(@id.PeerId) -> @swarm.Swarm
+pub fn encode_yamux(@mux.YamuxFrame) -> Bytes
+
+pub fn parse_dnsaddr_txt(BytesView) -> @id.Multiaddr raise @id.IdError
+
+pub fn parse_mdns_announce(BytesView) -> Array[@id.Multiaddr] raise @discover.DiscoverError
+
+pub fn ping_payload(BytesView) -> Bytes raise @swarm.SwarmError
+
+pub fn verify_ping(BytesView, BytesView) -> Bool
+
+pub fn x25519_public(BytesView) -> Bytes raise @mux.MuxError
+
+pub fn xor_distance(BytesView, BytesView) -> Bytes
 
 // Errors
 
 // Types and methods
 
 // Type aliases
+pub using @swarm {type AutoNatResponse}
+
+pub using @swarm {type AutoNatV2Verifier}
+
+pub using @rpc {type BitswapEngine}
+
+pub using @rpc {type BitswapMsg}
+
+pub using @rpc {type BlockPresence}
+
+pub using @swarm {type ConnLimits}
+
+pub using @pubsub {type ControlMsg}
+
+pub using @kad {type DefaultValidator}
+
+pub using @swarm {type DialBackV2}
+
+pub using @swarm {type DialRequestV2}
+
+pub using @discover {type DiscoverError}
+
+pub using @discover {type DiscoverReply}
+
+pub using @pubsub {type GossipMessage}
+
+pub using @pubsub {type GossipParams}
+
+pub using @pubsub {type GossipRpc}
+
+pub using @pubsub {type GossipSub}
+
+pub using @relay {type HolePunchKind}
+
+pub using @relay {type HolePunchMsg}
+
+pub using @relay {type HolePuncher}
+
+pub using @id {type IdError}
+
+pub using @swarm {type IdentifyInfo}
+
+pub using @kad {type InsertResult}
+
+pub using @kad {type KBucket}
+
+pub using @kad {type KadError}
+
+pub using @kad {type KadMessage}
+
+pub using @kad {type KadMsgType}
+
+pub using @kad {type KadPeer}
+
+pub using @kad {type KadQuery}
+
+pub using @kad {type KadRecord}
+
+pub using @kad {type KadTable}
+
+pub using @id {type KeyType}
+
+pub using @id {type Keypair}
+
+pub using @id {type Multiaddr}
+
+pub using @mux {type MuxError}
+
+pub using @swarm {type NatStatus}
+
+pub using @mux {type NoiseHandshake}
+
+pub using @mux {type NoisePayload}
+
+pub using @mux {type NoiseSession}
+
+pub using @pubsub {type PeerCounters}
+
+pub using @id {type PeerId}
+
+pub using @id {type PeerRecord}
+
+pub using @pubsub {type PeerScorer}
+
+pub using @rpc {type PendingRequest}
+
+pub using @rpc {type PresenceType}
+
+pub using @id {type Protocol}
+
+pub using @mux {type ProtocolSelect}
+
+pub using @id {type PublicKey}
+
+pub using @net {type QuicTransport}
+
+pub using @discover {type Registration}
+
+pub using @relay {type RelayError}
+
+pub using @relay {type RelayHop}
+
+pub using @relay {type RelayLimit}
+
+pub using @relay {type RelayStatus}
+
+pub using @discover {type RendezvousServer}
+
+pub using @rpc {type RequestResponse}
+
+pub using @relay {type Reservation}
+
+pub using @kad {type RoutingTable}
+
+pub using @rpc {type RpcError}
+
+pub using @pubsub {type ScoreParams}
+
+pub using @mux {type SelectResult}
+
+pub using @id {type SignedEnvelope}
+
+pub using @mux {type StreamState}
+
+pub using @swarm {type Swarm}
+
+pub using @swarm {type SwarmAction}
+
+pub using @swarm {type SwarmConfig}
+
+pub using @swarm {type SwarmError}
+
+pub using @net {type SwarmRunner}
+
+pub using @relay {type SyncSchedule}
+
+pub using @net {type TcpTransport}
+
+pub using @mux {type TlsSignedKey}
+
+pub using @swarm {type TransportKind}
+
+pub using @pubsub {type ValidationResult}
+
+pub using @rpc {type WantEntry}
+
+pub using @rpc {type WantType}
+
+pub using @net {type WebRtcTransport}
+
+pub using @mux {type YamuxConn}
+
+pub using @mux {type YamuxFrame}
+
+pub using @mux {type YamuxType}
+
+pub using @swarm {trait NetworkBehaviour}
+
+pub using @kad {trait RecordValidator}
+
+pub using @rpc {trait RpcCodec}
+
+pub using @mux {trait StreamMuxer}
+
+pub using @swarm {trait Transport}
 
 // Traits

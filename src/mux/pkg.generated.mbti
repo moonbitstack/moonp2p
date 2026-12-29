@@ -4,31 +4,161 @@ package "moonbitstack/moonp2p/mux"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/mooncrypt/aead/chachapoly",
+  "moonbitstack/moonp2p/id",
+  "moonbitstack/moonward",
 }
 
 // Values
+pub fn accept_lazy_proposal(BytesView, Array[String]) -> (SelectResult, Bytes) raise MuxError
+
+pub let alpn_libp2p : String
+
+pub fn decode_select_msg(BytesView, at? : Int32) -> (String, Int32) raise MuxError
+
 pub fn decode_yamux(BytesView) -> YamuxFrame raise MuxError
+
+pub fn encode_lazy_proposal(String) -> Bytes
+
+pub fn encode_select_msg(String) -> Bytes
 
 pub fn encode_yamux(YamuxFrame) -> Bytes
 
+pub fn negotiate_round(Array[String], String) -> (SelectResult, Bytes)
+
+pub let noise_protocol_name : String
+
+pub let noise_sig_prefix : String
+
+pub let oid_libp2p_tls : String
+
+pub let protocol_multistream : String
+
+pub let tls_key_prefix : String
+
 pub fn x25519_public(BytesView) -> Bytes raise MuxError
+
+pub let yamux_ack : Int32
+
+pub let yamux_fin : Int32
+
+pub let yamux_initial_window : Int32
+
+pub let yamux_rst : Int32
+
+pub let yamux_syn : Int32
 
 // Errors
 #derive(Eq, @debug.Debug)
 pub(all) suberror MuxError {
   InvalidFrame(String)
   NoiseError(String)
+  StreamClosed(UInt32)
+  WindowExceeded(UInt32)
+  GoAwayReceived(UInt32)
 }
+pub impl @moonward.ErrorClassified for MuxError
 
 // Types and methods
+pub struct NoiseHandshake {
+  initiator : Bool
+  identity : @id.Keypair
+  e_priv : Bytes
+  e_pub : Bytes
+  s_priv : Bytes
+  s_pub : Bytes
+  certhashes : Array[Bytes]
+  mut ck : Bytes
+  mut h : Bytes
+  mut re_pub : Bytes
+  mut rs_pub : Bytes
+  mut k_bytes : Bytes?
+}
+pub fn NoiseHandshake::new(Bool, @id.Keypair, BytesView, BytesView, certhashes? : Array[Bytes]) -> Self raise MuxError
+pub fn NoiseHandshake::read_msg1_write_msg2(Self, BytesView) -> Bytes raise MuxError
+pub fn NoiseHandshake::read_msg2_write_msg3(Self, BytesView) -> (Bytes, NoiseSession) raise MuxError
+pub fn NoiseHandshake::read_msg3(Self, BytesView) -> NoiseSession raise MuxError
+pub fn NoiseHandshake::write_msg1(Self) -> Bytes
+
+#derive(Eq, @debug.Debug)
+pub(all) struct NoisePayload {
+  identity_key : @id.PublicKey
+  identity_sig : Bytes
+  certhashes : Array[Bytes]
+}
+pub fn NoisePayload::decode(BytesView) -> Self raise MuxError
+pub fn NoisePayload::encode(Self) -> Bytes
+pub fn NoisePayload::sign(@id.Keypair, BytesView, certhashes? : Array[Bytes]) -> Self
+pub fn NoisePayload::verify(Self, BytesView) -> Bool
+
 pub struct NoiseSession {
-  cipher : @chachapoly.ChaChaPoly
+  tx_cipher : @chachapoly.ChaChaPoly
+  rx_cipher : @chachapoly.ChaChaPoly
   mut tx_nonce : UInt64
   mut rx_nonce : UInt64
+  remote_peer : @id.PeerId?
+  remote_certhashes : Array[Bytes]
 }
 pub fn NoiseSession::decrypt(Self, BytesView) -> Bytes raise MuxError
 pub fn NoiseSession::encrypt(Self, BytesView) -> Bytes
 pub fn NoiseSession::handshake_xx(BytesView, BytesView) -> Self raise MuxError
+pub fn NoiseSession::remote_certhashes(Self) -> Array[Bytes]
+pub fn NoiseSession::remote_peer(Self) -> @id.PeerId?
+
+pub struct ProtocolSelect {
+  supported : Array[String]
+  mut selected : String?
+}
+pub fn ProtocolSelect::handle(Self, String) -> (SelectResult, Bytes)
+pub fn ProtocolSelect::new(Array[String]) -> Self
+pub fn ProtocolSelect::propose(Self, String) -> Bytes
+pub fn ProtocolSelect::selected(Self) -> String?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SelectResult {
+  Selected(String)
+  Rejected
+  List(Array[String])
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum StreamState {
+  Opening
+  Open
+  HalfClosedLocal
+  HalfClosedRemote
+  Closed
+  Reset
+}
+
+#derive(Eq, @debug.Debug)
+pub struct TlsSignedKey {
+  public_key : @id.PublicKey
+  signature : Bytes
+}
+pub fn TlsSignedKey::decode(BytesView) -> Self raise MuxError
+pub fn TlsSignedKey::encode(Self) -> Bytes
+pub fn TlsSignedKey::sign(@id.Keypair, BytesView) -> Self
+pub fn TlsSignedKey::verify(Self, BytesView, expected_peer? : @id.PeerId) -> Bool
+
+pub struct YamuxConn {
+  initiator : Bool
+  mut next_id : UInt32
+  mut go_away_code : UInt32?
+  streams : Map[UInt32, YamuxStreamState]
+}
+pub fn YamuxConn::fin_stream(Self, UInt32) -> YamuxFrame raise MuxError
+pub fn YamuxConn::go_away(Self, UInt32) -> YamuxFrame
+pub fn YamuxConn::grant_window(Self, UInt32, Int32) -> YamuxFrame raise MuxError
+pub fn YamuxConn::ingest(Self, YamuxFrame) -> Unit raise MuxError
+pub fn YamuxConn::is_initiator(Self) -> Bool
+pub fn YamuxConn::new(Bool) -> Self
+pub fn YamuxConn::open_outbound(Self) -> (UInt32, YamuxFrame) raise MuxError
+pub fn YamuxConn::pop_data(Self, UInt32) -> Bytes?
+pub fn YamuxConn::rst_stream(Self, UInt32) -> YamuxFrame
+pub fn YamuxConn::send_data(Self, UInt32, BytesView) -> YamuxFrame raise MuxError
+pub fn YamuxConn::send_window_of(Self, UInt32) -> Int32
+pub fn YamuxConn::state_of(Self, UInt32) -> StreamState?
+pub impl StreamMuxer for YamuxConn
 
 #derive(Eq, @debug.Debug)
 pub(all) struct YamuxFrame {
@@ -37,6 +167,14 @@ pub(all) struct YamuxFrame {
   flags : Int32
   stream_id : UInt32
   payload : Bytes
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct YamuxStreamState {
+  mut state : StreamState
+  mut send_window : Int32
+  mut recv_window : Int32
+  inbox : Array[Bytes]
 }
 
 #derive(Eq, @debug.Debug)
@@ -50,3 +188,12 @@ pub(all) enum YamuxType {
 // Type aliases
 
 // Traits
+pub(open) trait StreamMuxer {
+  fn is_initiator(Self) -> Bool
+  fn open_stream(Self) -> UInt32 raise MuxError
+  fn send(Self, UInt32, BytesView) -> Unit raise MuxError
+  fn recv(Self, UInt32) -> Bytes?
+  fn close_stream(Self, UInt32) -> Unit raise MuxError
+  fn reset_stream(Self, UInt32) -> Unit
+  fn window_of(Self, UInt32) -> Int32
+}

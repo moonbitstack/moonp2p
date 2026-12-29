@@ -1,10 +1,39 @@
 ///|
-/// Errors from Yamux framing and Noise session handling.
+/// Errors from Yamux framing, stream flow control, multistream, Noise, and TLS auth.
 #derive(Eq, Debug)
 pub(all) suberror MuxError {
   InvalidFrame(String)
   NoiseError(String)
+  StreamClosed(UInt32)
+  WindowExceeded(UInt32)
+  GoAwayReceived(UInt32)
 }
+
+///|
+pub impl @moonward.ErrorClassified for MuxError with fn error_class(self) {
+  match self {
+    InvalidFrame(_) | NoiseError(_) => @moonward.ErrorClass::Refused
+    WindowExceeded(_) => @moonward.ErrorClass::Exceeded
+    StreamClosed(_) | GoAwayReceived(_) => @moonward.ErrorClass::Broken
+  }
+}
+
+///|
+/// Yamux v0 default initial stream flow-control window (256 KiB).
+pub let yamux_initial_window : Int32 = 262144
+
+///|
+/// Yamux flag bits.
+pub let yamux_syn : Int32 = 0x1
+
+///|
+pub let yamux_ack : Int32 = 0x2
+
+///|
+pub let yamux_fin : Int32 = 0x4
+
+///|
+pub let yamux_rst : Int32 = 0x8
 
 ///|
 /// Yamux frame types.
@@ -80,69 +109,5 @@ pub fn decode_yamux(bs : BytesView) -> YamuxFrame raise MuxError {
     flags,
     stream_id,
     payload: bs[12:12 + len].to_owned(),
-  }
-}
-
-///|
-/// ChaCha20-Poly1305 session keyed by an X25519 shared secret.
-pub struct NoiseSession {
-  cipher : @chachapoly.ChaChaPoly
-  mut tx_nonce : UInt64
-  mut rx_nonce : UInt64
-}
-
-///|
-fn make_nonce(counter : UInt64) -> Bytes {
-  let buf = Buffer()
-  buf.write_byte(b'\x00')
-  buf.write_byte(b'\x00')
-  buf.write_byte(b'\x00')
-  buf.write_byte(b'\x00')
-  @fixed.write_u64(buf, counter, order=@fixed.Order::Little)
-  buf.to_bytes()
-}
-
-///|
-/// Derive a Noise XX session from a local private and remote public X25519 key.
-pub fn NoiseSession::handshake_xx(
-  local_ephemeral_priv : BytesView,
-  remote_ephemeral_pub : BytesView,
-) -> NoiseSession raise MuxError {
-  let shared = @x25519.shared(local_ephemeral_priv, remote_ephemeral_pub) catch {
-    _ => raise NoiseError("x25519 shared secret failed")
-  }
-  let key = @sha2.hash(shared[:], kind=@sha2.Kind::Sha256)
-  let cipher = @chachapoly.ChaChaPoly::new(key[:]) catch {
-    _ => raise NoiseError("chachapoly key init failed")
-  }
-  { cipher, tx_nonce: 0UL, rx_nonce: 0UL, }
-}
-
-///|
-/// Encrypt a plaintext with the next outgoing nonce.
-pub fn NoiseSession::encrypt(self : NoiseSession, plain : BytesView) -> Bytes {
-  let nonce = make_nonce(self.tx_nonce)
-  self.tx_nonce = self.tx_nonce + 1UL
-  self.cipher.seal(nonce=nonce[:], plain~)
-}
-
-///|
-/// Decrypt a ciphertext with the next incoming nonce.
-pub fn NoiseSession::decrypt(
-  self : NoiseSession,
-  cipher_bytes : BytesView,
-) -> Bytes raise MuxError {
-  let nonce = make_nonce(self.rx_nonce)
-  self.rx_nonce = self.rx_nonce + 1UL
-  self.cipher.open(nonce=nonce[:], cipher=cipher_bytes) catch {
-    _ => raise NoiseError("chachapoly decrypt failed")
-  }
-}
-
-///|
-/// Derive the X25519 public key of a 32-byte private key.
-pub fn x25519_public(priv_bytes : BytesView) -> Bytes raise MuxError {
-  @x25519.public(priv_bytes) catch {
-    _ => raise NoiseError("x25519 public key failed")
   }
 }

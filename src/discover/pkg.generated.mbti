@@ -1,0 +1,68 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonp2p/discover"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonp2p/id",
+  "moonbitstack/moonward",
+}
+
+// Values
+pub fn build_mdns_announce(String, Array[@id.Multiaddr], ttl? : UInt32) -> Bytes raise DiscoverError
+
+pub fn build_mdns_query() -> Bytes raise DiscoverError
+
+pub fn decode_mdns_txt(BytesView) -> @id.Multiaddr raise DiscoverError
+
+pub fn decode_register(BytesView, UInt64) -> Registration raise DiscoverError
+
+pub fn encode_mdns_txt(@id.Multiaddr) -> Bytes
+
+pub fn encode_register(String, @id.PeerId, Array[@id.Multiaddr], UInt64) -> Bytes
+
+pub let mdns_dnsaddr_prefix : String
+
+pub let mdns_service_name : String
+
+pub fn parse_mdns_announce(BytesView) -> Array[@id.Multiaddr] raise DiscoverError
+
+pub let protocol_rendezvous : String
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror DiscoverError {
+  Malformed(String)
+  NotAuthorized(String)
+  InvalidNamespace(String)
+}
+pub impl @moonward.ErrorClassified for DiscoverError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct DiscoverReply {
+  registrations : Array[Registration]
+  cookie : Bytes?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Registration {
+  ns : String
+  peer : @id.PeerId
+  addrs : Array[@id.Multiaddr]
+  ttl_ms : UInt64
+  expires_ms : UInt64
+}
+
+pub struct RendezvousServer {
+  namespaces : Map[String, Array[Registration]]
+  default_ttl_ms : UInt64
+}
+pub fn RendezvousServer::discover(Self, String, UInt64, limit? : Int32, cookie? : BytesView) -> DiscoverReply
+pub fn RendezvousServer::gc(Self, UInt64) -> Unit
+pub fn RendezvousServer::new(default_ttl_ms? : UInt64) -> Self
+pub fn RendezvousServer::register(Self, String, @id.PeerId, Array[@id.Multiaddr], UInt64, ttl_ms? : UInt64) -> Registration raise DiscoverError
+pub fn RendezvousServer::unregister(Self, String, @id.PeerId) -> Unit
+
+// Type aliases
+
+// Traits

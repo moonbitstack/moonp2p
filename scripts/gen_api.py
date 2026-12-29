@@ -21,20 +21,28 @@ REPO = "https://github.com/moonbitstack/moonp2p"
 
 # Display order: root first, then packages as listed in moon.mod consumers' imports.
 PACKAGES = [
-    ("moonp2p", "", "src/pkg.generated.mbti", "src/moonp2p.mbt",
-     "Umbrella helpers that open a keypair, multiaddr, swarm, routing table or pubsub node."),
-    ("moonp2p/id", "id", "src/id/pkg.generated.mbti", "src/id/id.mbt",
-     "PeerId, Ed25519 keypairs and Multiaddr text/wire codecs."),
-    ("moonp2p/mux", "mux", "src/mux/pkg.generated.mbti", "src/mux/mux.mbt",
-     "Yamux v0 framing and Noise XX ChaCha20-Poly1305 sessions over X25519."),
-    ("moonp2p/swarm", "swarm", "src/swarm/pkg.generated.mbti", "src/swarm/swarm.mbt",
-     "Swarm peer-address book backed by a CRDT document, plus transport metadata."),
-    ("moonp2p/kad", "kad", "src/kad/pkg.generated.mbti", "src/kad/kad.mbt",
-     "Kademlia XOR distance, routing table queries and local records."),
-    ("moonp2p/pubsub", "pubsub", "src/pubsub/pkg.generated.mbti", "src/pubsub/pubsub.mbt",
-     "GossipSub v1.1 topics, mesh graft/prune, publish and deduplicated receive."),
-    ("moonp2p/laws", "laws", "src/laws/pkg.generated.mbti", "src/laws/laws.mbt",
-     "Five provable invariants used by `moon prove src/laws`."),
+    ("moonp2p", "", "src/pkg.generated.mbti", "src",
+     "Pure pub using facade re-exporting every moonp2p subpackage."),
+    ("moonp2p/id", "id", "src/id/pkg.generated.mbti", "src/id",
+     "Multi-key identity (Ed25519/Secp256k1/ECDSA-P256/RSA), PeerId, CIDv1, Multiaddr, SignedEnvelope and PeerRecord."),
+    ("moonp2p/mux", "mux", "src/mux/pkg.generated.mbti", "src/mux",
+     "multistream-select 1.0 (V1Lazy), 3-message Noise XX, libp2p-tls SignedKey, stateful YamuxConn and StreamMuxer."),
+    ("moonp2p/swarm", "swarm", "src/swarm/pkg.generated.mbti", "src/swarm",
+     "SwarmConfig/ConnLimits, NetworkBehaviour plugin host, Identify/Push, Ping, AutoNAT v1/v2 and CRDT address sync."),
+    ("moonp2p/relay", "relay", "src/relay/pkg.generated.mbti", "src/relay",
+     "Circuit Relay v2 hop/stop quotas and deterministic DCUtR hole-punch synchronization."),
+    ("moonp2p/discover", "discover", "src/discover/pkg.generated.mbti", "src/discover",
+     "LAN mDNS (_p2p._udp.local) TXT discovery and WAN Rendezvous (/rendezvous/1.0.0) TTL/cookie registry."),
+    ("moonp2p/kad", "kad", "src/kad/pkg.generated.mbti", "src/kad",
+     "256 LRS k-buckets, /ipfs/kad/1.0.0 protobuf wire messages, iterative alpha/disjoint queries and RecordValidator."),
+    ("moonp2p/pubsub", "pubsub", "src/pubsub/pkg.generated.mbti", "src/pubsub",
+     "GossipSub v1.1 P1-P7 anti-sybil scoring, heartbeat mesh healing and v1.2 IDONTWANT suppression."),
+    ("moonp2p/rpc", "rpc", "src/rpc/pkg.generated.mbti", "src/rpc",
+     "Bounded RequestResponse[Req, Resp] RPC and IPFS Bitswap 1.2.0 Want-Have/Want-Block engine."),
+    ("moonp2p/net", "net", "src/net/pkg.generated.mbti", "src/net",
+     "Multi-transport SwarmRunner bridging TCP/WS, QUIC v1/WebTransport and WebRTC-Direct."),
+    ("moonp2p/laws", "laws", "src/laws/pkg.generated.mbti", "src/laws",
+     "Nine provable Z3 SMT invariants verified by `moon prove src/laws`."),
 ]
 
 # Populated from the final R1 mark by the authoring pass.
@@ -51,31 +59,33 @@ SECTION_TITLES = {
 
 
 def read_docs(source_path: Path) -> dict[str, str]:
-    """Map declaration name -> first `///` doc paragraph found above it in the source."""
+    """Map declaration name -> first `///` doc paragraph found above it in the source file or dir."""
     docs: dict[str, str] = {}
-    pending: list[str] = []
     if not source_path.exists():
         return docs
-    for raw in source_path.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
-        if line.startswith("///"):
-            text = line[3:].strip()
-            if text and text != "|" and not text.startswith("|"):
-                pending.append(text)
-            continue
-        if line.startswith("#"):
-            continue
-        m = re.match(r"pub(?:\([^)]*\))?\s+(?:fn|struct|enum|suberror|trait|typealias)\s+([A-Za-z0-9_]+(?:::[A-Za-z0-9_]+)?)", line)
-        if m:
-            if pending:
-                docs[m.group(1)] = " ".join(pending)
-            pending = []
-            continue
-        if line == "" or line.startswith("//"):
-            if line.startswith("//") and not line.startswith("///"):
+    files = sorted(p for p in source_path.glob("*.mbt") if not p.name.endswith(("_test.mbt", "_wbtest.mbt"))) if source_path.is_dir() else [source_path]
+    for f in files:
+        pending: list[str] = []
+        for raw in f.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if line.startswith("///"):
+                text = line[3:].strip()
+                if text and text != "|" and not text.startswith("|"):
+                    pending.append(text)
+                continue
+            if line.startswith("#"):
+                continue
+            m = re.match(r"pub(?:\([^)]*\))?\s+(?:fn|struct|enum|suberror|trait|typealias)\s+([A-Za-z0-9_]+(?:::[A-Za-z0-9_]+)?)", line)
+            if m:
+                if pending:
+                    docs[m.group(1)] = " ".join(pending)
                 pending = []
-            continue
-        pending = []
+                continue
+            if line == "" or line.startswith("//"):
+                if line.startswith("//") and not line.startswith("///"):
+                    pending = []
+                continue
+            pending = []
     return docs
 
 

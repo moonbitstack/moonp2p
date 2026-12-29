@@ -1,0 +1,8 @@
+import {
+  "moonbitlang/core/encoding/utf8",
+  "moonbitstack/moondns",
+  "moonbitstack/moondns/mdns",
+  "moonbitstack/moonp2p/id",
+  "moonbitstack/moonproto/wire",
+  "moonbitstack/moonward",
+}

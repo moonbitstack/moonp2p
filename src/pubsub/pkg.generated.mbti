@@ -3,6 +3,7 @@ package "moonbitstack/moonp2p/pubsub"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
   "moonbitstack/moonp2p/id",
 }
 
@@ -12,7 +13,16 @@ import {
 
 // Types and methods
 #derive(Eq, @debug.Debug)
-pub struct GossipMessage {
+pub(all) enum ControlMsg {
+  IHave(topic~ : String, message_ids~ : Array[Bytes])
+  IWant(message_ids~ : Array[Bytes])
+  Graft(topic~ : String)
+  Prune(topic~ : String, peers~ : Array[@id.PeerId], backoff_ms~ : UInt64)
+  IDontWant(message_ids~ : Array[Bytes])
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GossipMessage {
   topic : String
   from : @id.PeerId
   seqno : UInt64
@@ -20,18 +30,111 @@ pub struct GossipMessage {
 }
 pub fn GossipMessage::message_id(Self) -> Bytes
 
+#derive(Eq, @debug.Debug)
+pub(all) struct GossipParams {
+  d : Int32
+  d_low : Int32
+  d_high : Int32
+  d_score : Int32
+  d_out : Int32
+  d_lazy : Int32
+  prune_backoff_ms : UInt64
+  idontwant_min_bytes : Int32
+}
+pub fn GossipParams::default() -> Self
+#callsite(autofill(loc))
+pub fn GossipParams::resolve(base? : Self, d? : Int32, d_low? : Int32, d_high? : Int32, d_score? : Int32, d_out? : Int32, d_lazy? : Int32, prune_backoff_ms? : UInt64, idontwant_min_bytes? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GossipRpc {
+  messages : Array[GossipMessage]
+  controls : Array[ControlMsg]
+}
+pub fn GossipRpc::empty() -> Self
+
 pub struct GossipSub {
   local_id : @id.PeerId
+  params : GossipParams
   topics : Map[String, Bool]
   mesh : Map[String, Array[@id.PeerId]]
+  known_peers : Map[String, Array[@id.PeerId]]
   seen : Map[Bytes, Bool]
+  backoff_until : Map[String, UInt64]
+  dont_want : Map[Bytes, Array[@id.PeerId]]
+  mcache : Map[Bytes, GossipMessage]
+  scorer : PeerScorer
 }
+pub fn GossipSub::add_topic_peer(Self, String, @id.PeerId) -> Unit
+pub fn GossipSub::flood_publish(Self, String, UInt64, Bytes) -> (GossipMessage, Array[@id.PeerId])
 pub fn GossipSub::graft(Self, String, @id.PeerId) -> Unit
-pub fn GossipSub::new(@id.PeerId) -> Self
+pub fn GossipSub::handle_idontwant(Self, @id.PeerId, Array[Bytes]) -> Unit
+pub fn GossipSub::heartbeat(Self, UInt64) -> Array[(@id.PeerId, ControlMsg)]
+pub fn GossipSub::mesh_peers(Self, String) -> Array[@id.PeerId]
+pub fn GossipSub::new(@id.PeerId, params? : GossipParams, score_params? : ScoreParams) -> Self
 pub fn GossipSub::prune(Self, String, @id.PeerId) -> Unit
+pub fn GossipSub::prune_with_backoff(Self, String, @id.PeerId, UInt64) -> ControlMsg
 pub fn GossipSub::publish(Self, String, UInt64, Bytes) -> (GossipMessage, Array[@id.PeerId])
 pub fn GossipSub::receive(Self, GossipMessage) -> Bool
+pub fn GossipSub::receive_validated(Self, @id.PeerId, GossipMessage, ValidationResult) -> (Bool, ControlMsg?)
+pub fn GossipSub::should_skip_forward(Self, @id.PeerId, Bytes) -> Bool
 pub fn GossipSub::subscribe(Self, String) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PeerCounters {
+  mut time_in_mesh : Double
+  mut first_deliveries : Double
+  mut mesh_deliveries : Double
+  mut mesh_failures : Double
+  mut invalid_messages : Double
+  mut app_score : Double
+  mut ip_colocation : Int32
+  mut behaviour_penalty : Double
+}
+
+pub struct PeerScorer {
+  params : ScoreParams
+  peers : Map[String, PeerCounters]
+}
+pub fn PeerScorer::add_mesh_time(Self, @id.PeerId, Double) -> Unit
+pub fn PeerScorer::decay(Self) -> Unit
+pub fn PeerScorer::is_gossip_blocked(Self, @id.PeerId) -> Bool
+pub fn PeerScorer::is_graylisted(Self, @id.PeerId) -> Bool
+pub fn PeerScorer::new(params? : ScoreParams) -> Self
+pub fn PeerScorer::penalize_behaviour(Self, @id.PeerId, Double) -> Unit
+pub fn PeerScorer::record_first_delivery(Self, @id.PeerId) -> Unit
+pub fn PeerScorer::record_invalid(Self, @id.PeerId) -> Unit
+pub fn PeerScorer::record_mesh_failure(Self, @id.PeerId, Double) -> Unit
+pub fn PeerScorer::score(Self, @id.PeerId) -> Double
+pub fn PeerScorer::set_app_score(Self, @id.PeerId, Double) -> Unit
+pub fn PeerScorer::set_ip_colocation(Self, @id.PeerId, Int32) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScoreParams {
+  p1_time_in_mesh_weight : Double
+  p1_time_in_mesh_cap : Double
+  p2_first_delivery_weight : Double
+  p2_first_delivery_cap : Double
+  p3_mesh_delivery_weight : Double
+  p3_mesh_delivery_threshold : Double
+  p3b_mesh_failure_weight : Double
+  p4_invalid_msg_weight : Double
+  p5_app_weight : Double
+  p6_ip_colocation_weight : Double
+  p6_ip_colocation_threshold : Int32
+  p7_behaviour_weight : Double
+  decay : Double
+  gossip_threshold : Double
+  publish_threshold : Double
+  graylist_threshold : Double
+}
+pub fn ScoreParams::default() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ValidationResult {
+  Accept
+  Reject
+  Ignore
+}
 
 // Type aliases
 

@@ -148,7 +148,7 @@ fn bytes_of_hex(hex : String) -> Bytes? {
 
 ///|
 fn peer_of_seed(seed : Bytes) -> @id.PeerId {
-  @moonp2p.keypair_from_seed(seed[:]).peer_id()
+  @id.Keypair::from_seed(seed[:]).peer_id()
 }
 
 ///|
@@ -191,7 +191,7 @@ pub fn peer_from_base58(text : String) -> String {
 ///|
 #export_name("moonp2p_parse_multiaddr")
 pub fn parse_multiaddr(text : String) -> String {
-  let ma = @moonp2p.parse_multiaddr(text[:]) catch {
+  let ma = @id.Multiaddr::parse(text[:]) catch {
     @id.IdError::InvalidMultiaddr(m) => return fail(m)
     _ => return fail("invalid multiaddr")
   }
@@ -233,7 +233,7 @@ pub fn sign_verify(seed_hex : String, message : String) -> String {
   match seed_for(seed_hex) {
     None => fail("seed must be 64 hex characters (32 bytes)")
     Some(seed) => {
-      let kp = @moonp2p.keypair_from_seed(seed[:])
+      let kp = @id.Keypair::from_seed(seed[:])
       let sig = kp.sign(@utf8.encode(message)[:])
       let msg_bytes = @utf8.encode(message)
       let ok = kp.verify(msg_bytes[:], sig[:])
@@ -341,12 +341,12 @@ pub fn swarm_demo(
     (Some(seed_a), Some(seed_b)) => {
       let pid_a = peer_of_seed(seed_a)
       let pid_b = peer_of_seed(seed_b)
-      let ma = @moonp2p.parse_multiaddr(addr[:]) catch {
+      let ma = @id.Multiaddr::parse(addr[:]) catch {
         @id.IdError::InvalidMultiaddr(m) => return fail(m)
         _ => return fail("invalid multiaddr")
       }
-      let sw_a = @moonp2p.swarm(pid_a)
-      let sw_b = @moonp2p.swarm(pid_b)
+      let sw_a = @swarm.Swarm::new(pid_a)
+      let sw_b = @swarm.Swarm::new(pid_b)
       sw_a.add_peer_addr(pid_a, ma, now_ms=10UL)
       let delta = sw_a.export_state_delta(sw_b)
       let applied = sw_b.apply_state_delta(delta[:])
@@ -375,7 +375,7 @@ pub fn kad_create(id : String, seed_hex : String) -> String {
     Some(seed) => {
       let pid = peer_of_seed(seed)
       kad_locals[id] = pid
-      kad_tables[id] = @moonp2p.kad(pid)
+      kad_tables[id] = @kad.KadTable::new(pid)
       "{\"ok\":true,\"peerId\":\"" + pid.to_base58() + "\"}"
     }
   }
@@ -495,7 +495,7 @@ fn gossip_register(id : String, seed_hex : String) -> String {
     Some(seed) => {
       let pid = peer_of_seed(seed)
       gossip_peers[id] = pid
-      gossip_nodes[id] = @moonp2p.gossipsub(pid)
+      gossip_nodes[id] = @pubsub.GossipSub::new(pid)
       "{\"ok\":true,\"peerId\":\"" + pid.to_base58() + "\"}"
     }
   }

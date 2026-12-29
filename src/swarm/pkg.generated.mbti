@@ -4,7 +4,9 @@ package "moonbitstack/moonp2p/swarm"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/mooncrdt/doc",
+  "moonbitstack/moonknob",
   "moonbitstack/moonp2p/id",
+  "moonbitstack/moonward",
 }
 
 // Values
@@ -12,15 +14,25 @@ pub fn decode_autonat_dial(BytesView) -> Array[@id.Multiaddr] raise SwarmError
 
 pub fn decode_autonat_response(BytesView) -> AutoNatResponse raise SwarmError
 
+pub fn decode_identify_push(BytesView) -> IdentifyInfo raise SwarmError
+
 pub fn encode_autonat_dial(Array[@id.Multiaddr]) -> Bytes
 
 pub fn encode_autonat_response(AutoNatResponse) -> Bytes
+
+pub fn encode_identify_push(IdentifyInfo) -> Bytes
 
 pub fn ping_payload(BytesView) -> Bytes raise SwarmError
 
 pub let protocol_autonat : String
 
+pub let protocol_autonat_v2_back : String
+
+pub let protocol_autonat_v2_dial : String
+
 pub let protocol_identify : String
+
+pub let protocol_identify_push : String
 
 pub let protocol_ping : String
 
@@ -31,7 +43,9 @@ pub fn verify_ping(BytesView, BytesView) -> Bool
 pub(all) suberror SwarmError {
   Malformed(String)
   InvalidPingLength(Int32)
+  LimitExceeded(String)
 }
+pub impl @moonward.ErrorClassified for SwarmError
 
 // Types and methods
 #derive(Eq, @debug.Debug)
@@ -39,6 +53,45 @@ pub(all) struct AutoNatResponse {
   status : NatStatus
   text : String
 }
+
+pub struct AutoNatV2Verifier {
+  pending : Map[String, UInt64]
+}
+pub fn AutoNatV2Verifier::new() -> Self
+pub fn AutoNatV2Verifier::register(Self, @id.PeerId, DialRequestV2) -> Unit
+pub fn AutoNatV2Verifier::verify_dial_back(Self, @id.PeerId, DialBackV2) -> Bool
+
+pub struct ConnLimits {
+  config : SwarmConfig
+  mut total_conns : Int32
+  mut pending_inbound : Int32
+  per_peer : Map[String, Int32]
+  streams_per_peer : Map[String, Int32]
+  streams_per_proto : Map[String, Int32]
+}
+pub fn ConnLimits::accept_pending_inbound(Self) -> Unit raise SwarmError
+pub fn ConnLimits::active_connections(Self) -> Int32
+pub fn ConnLimits::close_conn(Self, @id.PeerId) -> Unit
+pub fn ConnLimits::close_stream(Self, @id.PeerId, String) -> Unit
+pub fn ConnLimits::new(SwarmConfig) -> Self
+pub fn ConnLimits::open_conn(Self, @id.PeerId) -> Unit raise SwarmError
+pub fn ConnLimits::open_stream(Self, @id.PeerId, String) -> Unit raise SwarmError
+pub fn ConnLimits::release_pending_inbound(Self) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DialBackV2 {
+  nonce : UInt64
+}
+pub fn DialBackV2::decode(BytesView) -> Self raise SwarmError
+pub fn DialBackV2::encode(Self) -> Bytes
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DialRequestV2 {
+  addr : @id.Multiaddr
+  nonce : UInt64
+}
+pub fn DialRequestV2::decode(BytesView) -> Self raise SwarmError
+pub fn DialRequestV2::encode(Self) -> Bytes
 
 #derive(Eq, @debug.Debug)
 pub(all) struct IdentifyInfo {
@@ -62,15 +115,49 @@ pub struct Swarm {
   peers : Map[String, Array[@id.Multiaddr]]
   state : @doc.DocCrdt
   transports : Array[&Transport]
+  behaviours : Array[&NetworkBehaviour]
+  config : SwarmConfig
+  limits : ConnLimits
+  observed : Map[String, Array[String]]
 }
 pub fn Swarm::add_peer_addr(Self, @id.PeerId, @id.Multiaddr, now_ms? : UInt64) -> Unit
+pub fn Swarm::advertised_protocols(Self) -> Array[String]
 pub fn Swarm::apply_state_delta(Self, BytesView) -> Bool
+pub fn Swarm::dispatch_stream(Self, @id.PeerId, String, BytesView) -> Bytes? raise SwarmError
 pub fn Swarm::export_state_delta(Self, Self) -> Bytes
+pub fn Swarm::external_addrs(Self, min_votes? : Int32) -> Array[@id.Multiaddr]
 pub fn Swarm::get_synced_addr(Self, @id.PeerId) -> String?
-pub fn Swarm::new(@id.PeerId) -> Self
+pub fn Swarm::new(@id.PeerId, config? : SwarmConfig) -> Self
+pub fn Swarm::notify_connected(Self, @id.PeerId, @id.Multiaddr) -> Unit raise SwarmError
+pub fn Swarm::notify_disconnected(Self, @id.PeerId) -> Unit
 pub fn Swarm::peer_count(Self) -> Int32
+pub fn Swarm::poll(Self, UInt64) -> Array[SwarmAction]
+pub fn Swarm::record_observed_addr(Self, @id.PeerId, @id.Multiaddr) -> Unit
+pub fn Swarm::register_behaviour(Self, &NetworkBehaviour) -> Unit
 pub fn Swarm::register_transport(Self, &Transport) -> Unit
 pub fn Swarm::select_transport(Self, @id.Multiaddr) -> TransportKind?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SwarmAction {
+  Dial(@id.PeerId, @id.Multiaddr)
+  SendStream(peer~ : @id.PeerId, protocol~ : String, payload~ : Bytes)
+  ClosePeer(@id.PeerId)
+  ReportExternal(@id.Multiaddr)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SwarmConfig {
+  max_connections : Int32
+  max_per_peer : Int32
+  max_pending_inbound : Int32
+  max_streams_per_peer : Int32
+  max_streams_per_proto : Int32
+  dial_timeout_ms : Int32
+  ping_interval_ms : Int32
+}
+pub fn SwarmConfig::default() -> Self
+#callsite(autofill(loc))
+pub fn SwarmConfig::resolve(base? : Self, max_connections? : Int32, max_per_peer? : Int32, max_pending_inbound? : Int32, max_streams_per_peer? : Int32, max_streams_per_proto? : Int32, dial_timeout_ms? : Int32, ping_interval_ms? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum TransportKind {
@@ -82,6 +169,14 @@ pub(all) enum TransportKind {
 // Type aliases
 
 // Traits
+pub(open) trait NetworkBehaviour {
+  fn protocols(Self) -> Array[String]
+  fn on_connected(Self, @id.PeerId, @id.Multiaddr) -> Unit
+  fn on_disconnected(Self, @id.PeerId) -> Unit
+  fn on_stream(Self, @id.PeerId, String, BytesView) -> Bytes?
+  fn poll(Self, UInt64) -> Array[SwarmAction]
+}
+
 pub(open) trait Transport {
   fn kind(Self) -> TransportKind
   fn can_dial(Self, @id.Multiaddr) -> Bool

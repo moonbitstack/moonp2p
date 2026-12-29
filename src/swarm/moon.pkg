@@ -3,5 +3,8 @@ import {
   "moonbitstack/moonp2p/id",
   "moonbitstack/mooncrdt",
   "moonbitstack/mooncrdt/doc",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonproto/wire",
   "moonbitstack/moonvar/leb128",
+  "moonbitstack/moonward",
 }

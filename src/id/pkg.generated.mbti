@@ -3,12 +3,24 @@ package "moonbitstack/moonp2p/id"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/mooncrypt/rsa",
+  "moonbitstack/mooncrypt/sign/ecdsa",
   "moonbitstack/mooncrypt/sign/ed25519",
   "moonbitstack/moonip",
+  "moonbitstack/moonward",
 }
 
 // Values
+pub fn encode_base32(BytesView) -> String
+
+pub let max_inline_key_len : Int32
+
 pub fn parse_dnsaddr_txt(BytesView) -> Multiaddr raise IdError
+
+pub let peer_record_codec : Bytes
+
+pub let peer_record_domain : String
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -16,15 +28,33 @@ pub(all) suberror IdError {
   InvalidPeerId(String)
   InvalidMultiaddr(String)
   CryptoFailed(String)
+  InvalidEnvelope(String)
 }
+pub impl @moonward.ErrorClassified for IdError
 
 // Types and methods
-pub struct Keypair {
-  priv_key : @ed25519.PrivateKey
-  pub_key : @ed25519.PublicKey
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) enum KeyType {
+  Rsa
+  Ed25519
+  Secp256k1
+  EcdsaP256
 }
+
+pub struct Keypair {
+  kind : KeyType
+  ed_priv : @ed25519.PrivateKey?
+  ec_priv : @ecdsa.PrivateKey?
+  rsa_priv : @rsa.PrivateKey?
+  pub_key : PublicKey
+}
+pub fn Keypair::from_ecdsa_seed(BytesView) -> Self raise IdError
+pub fn Keypair::from_rsa(@rsa.PrivateKey) -> Self
+pub fn Keypair::from_secp256k1_seed(BytesView) -> Self raise IdError
 pub fn Keypair::from_seed(BytesView) -> Self
-pub fn Keypair::peer_id(Self) -> PeerId
+pub fn Keypair::key_type(Self) -> KeyType
+pub fn Keypair::peer_id(Self, inline? : Bool) -> PeerId
+pub fn Keypair::public_key(Self) -> PublicKey
 pub fn Keypair::sign(Self, BytesView) -> Bytes
 pub fn Keypair::verify(Self, BytesView, BytesView) -> Bool
 
@@ -34,8 +64,14 @@ pub struct Multiaddr {
 }
 pub fn Multiaddr::decode(BytesView) -> Self raise IdError
 pub fn Multiaddr::encode(Self) -> Bytes
+pub fn Multiaddr::is_relayed(Self) -> Bool
+pub fn Multiaddr::iter(Self) -> Iter[Protocol]
 pub fn Multiaddr::parse(StringView) -> Self raise IdError
+pub fn Multiaddr::peer_id(Self) -> PeerId?
 pub fn Multiaddr::to_string(Self) -> String
+pub impl Show for Multiaddr
+pub impl @json.FromJson for Multiaddr
+pub impl @json.ToJson for Multiaddr
 
 #derive(Compare, Eq, Hash, @debug.Debug)
 pub struct PeerId {
@@ -43,7 +79,27 @@ pub struct PeerId {
 }
 pub fn PeerId::bytes(Self) -> Bytes
 pub fn PeerId::from_base58(StringView) -> Self raise IdError
+pub fn PeerId::from_bytes(BytesView) -> Self raise IdError
+pub fn PeerId::from_cid_v1(StringView) -> Self raise IdError
+pub fn PeerId::from_public_key_bytes(BytesView) -> Self
+pub fn PeerId::is_inline(Self) -> Bool
 pub fn PeerId::to_base58(Self) -> String
+pub fn PeerId::to_cid_v1(Self) -> String
+pub impl Show for PeerId
+pub impl @json.FromJson for PeerId
+pub impl @json.ToJson for PeerId
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PeerRecord {
+  peer_id : PeerId
+  seq : UInt64
+  addresses : Array[Multiaddr]
+}
+pub fn PeerRecord::decode(BytesView) -> Self raise IdError
+pub fn PeerRecord::encode(Self) -> Bytes
+pub fn PeerRecord::from_envelope(SignedEnvelope, inline? : Bool) -> Self raise IdError
+pub fn PeerRecord::is_newer_than(Self, Self) -> Bool
+pub fn PeerRecord::to_envelope(Self, Keypair) -> SignedEnvelope
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Protocol {
@@ -52,6 +108,8 @@ pub(all) enum Protocol {
   Tcp(Int32)
   Udp(Int32)
   QuicV1
+  WebTransport
+  CertHash(Bytes)
   Dns(String)
   Dns4(String)
   Dns6(String)
@@ -59,8 +117,32 @@ pub(all) enum Protocol {
   Ws
   Wss
   WebRtcDirect
+  P2pCircuit
+  Memory(UInt64)
   P2p(PeerId)
 }
+
+#derive(Eq, @debug.Debug)
+pub struct PublicKey {
+  kind : KeyType
+  data : Bytes
+}
+pub fn PublicKey::decode(BytesView) -> Self raise IdError
+pub fn PublicKey::encode(Self) -> Bytes
+pub fn PublicKey::peer_id(Self, inline? : Bool) -> PeerId
+pub fn PublicKey::verify(Self, BytesView, BytesView) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub struct SignedEnvelope {
+  public_key : PublicKey
+  payload_type : Bytes
+  payload : Bytes
+  signature : Bytes
+}
+pub fn SignedEnvelope::decode(BytesView) -> Self raise IdError
+pub fn SignedEnvelope::encode(Self) -> Bytes
+pub fn SignedEnvelope::open(Self, String, expected_type? : BytesView) -> Bytes raise IdError
+pub fn SignedEnvelope::seal(Keypair, String, BytesView, BytesView) -> Self
 
 // Type aliases
 

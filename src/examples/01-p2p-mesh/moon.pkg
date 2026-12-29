@@ -1,6 +1,7 @@
 import {
-  "moonbitstack/moonp2p",
+  "moonbitstack/moonp2p/id",
   "moonbitstack/moonp2p/mux",
+  "moonbitstack/moonp2p/swarm",
 }
 
 pkgtype(kind: "executable")

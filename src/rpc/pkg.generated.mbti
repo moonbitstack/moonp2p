@@ -1,0 +1,104 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonp2p/rpc"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonp2p/id",
+  "moonbitstack/moonward",
+}
+
+// Values
+pub let protocol_bitswap : String
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror RpcError {
+  Malformed(String)
+  LimitExceeded(String)
+  Timeout(UInt64)
+  NotFound(String)
+}
+pub impl @moonward.ErrorClassified for RpcError
+
+// Types and methods
+pub struct BitswapEngine {
+  store : Map[Bytes, Bytes]
+  in_flight_block : Map[Bytes, @id.PeerId]
+}
+pub fn BitswapEngine::get_block(Self, Bytes) -> Bytes?
+pub fn BitswapEngine::handle(Self, BitswapMsg) -> BitswapMsg
+pub fn BitswapEngine::new() -> Self
+pub fn BitswapEngine::probe_have(Self, Array[Bytes]) -> BitswapMsg
+pub fn BitswapEngine::put_block(Self, Bytes, Bytes) -> Unit
+pub fn BitswapEngine::select_blocks(Self, @id.PeerId, Array[BlockPresence]) -> BitswapMsg
+
+#derive(Eq, @debug.Debug)
+pub(all) struct BitswapMsg {
+  wantlist : Array[WantEntry]
+  blocks : Array[(Bytes, Bytes)]
+  presences : Array[BlockPresence]
+}
+pub fn BitswapMsg::decode(BytesView) -> Self raise RpcError
+pub fn BitswapMsg::encode(Self) -> Bytes
+
+#derive(Eq, @debug.Debug)
+pub(all) struct BlockPresence {
+  cid : Bytes
+  presence : PresenceType
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PendingRequest {
+  id : UInt64
+  peer : @id.PeerId
+  deadline_ms : UInt64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PresenceType {
+  Have
+  DontHave
+}
+
+pub struct RequestResponse[Req, Resp] {
+  proto : String
+  encode_req_fn : (Req) -> Bytes
+  decode_resp_fn : (BytesView) -> Resp raise RpcError
+  timeout_ms : UInt64
+  max_concurrent : Int32
+  mut next_id : UInt64
+  pending : Map[UInt64, PendingRequest]
+}
+pub fn[Req, Resp] RequestResponse::expire_timeouts(Self[Req, Resp], UInt64) -> Array[UInt64]
+pub fn RequestResponse::from_codec(&RpcCodec, timeout_ms? : UInt64, max_concurrent? : Int32) -> Self[Bytes, Bytes]
+pub fn[Req, Resp] RequestResponse::in_flight(Self[Req, Resp]) -> Int32
+pub fn[Req, Resp] RequestResponse::new(String, (Req) -> Bytes, (BytesView) -> Resp raise RpcError, timeout_ms? : UInt64, max_concurrent? : Int32) -> Self[Req, Resp]
+pub fn[Req, Resp] RequestResponse::protocol(Self[Req, Resp]) -> String
+pub fn[Req, Resp] RequestResponse::receive_response(Self[Req, Resp], UInt64, BytesView) -> Resp raise RpcError
+pub fn[Req, Resp] RequestResponse::send_request(Self[Req, Resp], @id.PeerId, Req, UInt64) -> (UInt64, Bytes) raise RpcError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WantEntry {
+  cid : Bytes
+  priority : Int32
+  cancel : Bool
+  want_type : WantType
+  send_dont_have : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WantType {
+  Block
+  Have
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait RpcCodec {
+  fn protocol(Self) -> String
+  fn encode_req(Self, BytesView) -> Bytes
+  fn decode_req(Self, BytesView) -> Bytes raise RpcError
+  fn encode_resp(Self, BytesView) -> Bytes
+  fn decode_resp(Self, BytesView) -> Bytes raise RpcError
+}

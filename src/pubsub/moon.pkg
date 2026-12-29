@@ -1,4 +1,5 @@
 import {
+  "moonbitstack/moonknob",
   "moonbitstack/moonp2p/id",
   "moonbitstack/mooncrypt/hash/sha2",
 }

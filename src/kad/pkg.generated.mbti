@@ -2,28 +2,149 @@
 package "moonbitstack/moonp2p/kad"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonp2p/id",
+  "moonbitstack/moonward",
 }
 
 // Values
+pub fn bucket_index(BytesView, BytesView) -> Int32
+
 pub fn cmp_distance(BytesView, BytesView) -> Int32
+
+pub let default_alpha : Int32
+
+pub let default_k : Int32
+
+pub fn disjoint_seeds(Array[@id.PeerId], Int32) -> Array[Array[@id.PeerId]]
+
+pub fn leading_zero_bits(BytesView) -> Int32
+
+pub fn majority_value(Array[Bytes]) -> Bytes?
+
+pub let protocol_kad : String
 
 pub fn xor_distance(BytesView, BytesView) -> Bytes
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror KadError {
+  Malformed(String)
+  RejectedRecord(String)
+}
+pub impl @moonward.ErrorClassified for KadError
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct DefaultValidator {
+}
+pub impl RecordValidator for DefaultValidator
+
+#derive(Eq, @debug.Debug)
+pub(all) enum InsertResult {
+  Inserted
+  Updated
+  Cached
+  IgnoredSelf
+}
+
+pub struct KBucket {
+  cap : Int32
+  entries : Array[@id.PeerId]
+  replacement : Array[@id.PeerId]
+}
+pub fn KBucket::evict(Self, @id.PeerId) -> Bool
+pub fn KBucket::insert(Self, @id.PeerId) -> InsertResult
+pub fn KBucket::new(cap? : Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KadMessage {
+  msg_type : KadMsgType
+  key : Bytes
+  record : KadRecord?
+  closer_peers : Array[KadPeer]
+  provider_peers : Array[KadPeer]
+}
+pub fn KadMessage::decode(BytesView) -> Self raise KadError
+pub fn KadMessage::encode(Self) -> Bytes
+
+#derive(Eq, @debug.Debug)
+pub(all) enum KadMsgType {
+  PutValue
+  GetValue
+  AddProvider
+  GetProviders
+  FindNode
+  Ping
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KadPeer {
+  id : @id.PeerId
+  addrs : Array[@id.Multiaddr]
+}
+pub fn KadPeer::decode(BytesView) -> Self raise KadError
+pub fn KadPeer::encode(Self) -> Bytes
+
+pub struct KadQuery {
+  target : Bytes
+  k : Int32
+  alpha : Int32
+  quorum : Int32
+  queried : Array[@id.PeerId]
+  candidates : Array[@id.PeerId]
+  values : Array[Bytes]
+}
+pub fn KadQuery::ingest(Self, Array[@id.PeerId], value? : Bytes?) -> Unit
+pub fn KadQuery::is_done(Self) -> Bool
+pub fn KadQuery::new(BytesView, Array[@id.PeerId], k? : Int32, alpha? : Int32, quorum? : Int32) -> Self
+pub fn KadQuery::next_batch(Self) -> Array[@id.PeerId]
+pub fn KadQuery::result_peers(Self) -> Array[@id.PeerId]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct KadRecord {
+  key : Bytes
+  value : Bytes
+  time_received : String
+}
+pub fn KadRecord::decode(BytesView) -> Self raise KadError
+pub fn KadRecord::encode(Self) -> Bytes
+
 pub struct KadTable {
   local_id : @id.PeerId
-  peers : Array[@id.PeerId]
+  routing : RoutingTable
   records : Map[String, Bytes]
+  providers : Map[String, Array[@id.PeerId]]
+  mut validator : &RecordValidator
 }
 pub fn KadTable::add_peer(Self, @id.PeerId) -> Unit
+pub fn KadTable::add_provider(Self, String, @id.PeerId) -> Unit
 pub fn KadTable::closest_peers(Self, BytesView, Int32) -> Array[@id.PeerId]
+pub fn KadTable::get_providers(Self, String) -> Array[@id.PeerId]
 pub fn KadTable::get_record(Self, String) -> Bytes?
-pub fn KadTable::new(@id.PeerId) -> Self
+pub fn KadTable::new(@id.PeerId, k? : Int32) -> Self
 pub fn KadTable::put_record(Self, String, Bytes) -> Unit
+pub fn KadTable::put_validated(Self, String, Bytes) -> Unit raise KadError
+pub fn KadTable::select_record(Self, String, Array[Bytes]) -> Bytes?
+pub fn KadTable::set_validator(Self, &RecordValidator) -> Unit
+
+pub struct RoutingTable {
+  local_id : @id.PeerId
+  k : Int32
+  buckets : Array[KBucket]
+}
+pub fn RoutingTable::bucket_len(Self, Int32) -> Int32
+pub fn RoutingTable::cache_len(Self, Int32) -> Int32
+pub fn RoutingTable::closest(Self, BytesView, Int32) -> Array[@id.PeerId]
+pub fn RoutingTable::insert(Self, @id.PeerId) -> InsertResult
+pub fn RoutingTable::len(Self) -> Int32
+pub fn RoutingTable::new(@id.PeerId, k? : Int32) -> Self
+pub fn RoutingTable::remove(Self, @id.PeerId) -> Bool
 
 // Type aliases
 
 // Traits
+pub(open) trait RecordValidator {
+  fn validate(Self, String, BytesView) -> Bool
+  fn select(Self, String, Array[Bytes]) -> Int32
+}

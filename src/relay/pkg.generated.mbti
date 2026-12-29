@@ -1,0 +1,109 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonp2p/relay"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonp2p/id",
+  "moonbitstack/moonward",
+}
+
+// Values
+pub fn decode_relay_status(BytesView) -> RelayStatus raise RelayError
+
+pub fn encode_relay_status(RelayStatus) -> Bytes
+
+pub let protocol_dcutr : String
+
+pub let protocol_relay_hop : String
+
+pub let protocol_relay_stop : String
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror RelayError {
+  Malformed(String)
+  LimitExceeded(String)
+  NoReservation(String)
+  PermissionDenied(String)
+}
+pub impl @moonward.ErrorClassified for RelayError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum HolePunchKind {
+  Connect
+  Sync
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct HolePunchMsg {
+  kind : HolePunchKind
+  obs_addrs : Array[@id.Multiaddr]
+}
+pub fn HolePunchMsg::decode(BytesView) -> Self raise RelayError
+pub fn HolePunchMsg::encode(Self) -> Bytes
+
+pub struct HolePuncher {
+  local_addrs : Array[@id.Multiaddr]
+  mut connect_sent_ns : Int64?
+  mut remote_addrs : Array[@id.Multiaddr]
+  mut upgraded : Bool
+}
+pub fn HolePuncher::finish_connect(Self, HolePunchMsg, Int64) -> (HolePunchMsg, SyncSchedule) raise RelayError
+pub fn HolePuncher::handle_connect(Self, HolePunchMsg) -> HolePunchMsg
+pub fn HolePuncher::is_upgraded(Self) -> Bool
+pub fn HolePuncher::mark_upgraded(Self) -> Unit
+pub fn HolePuncher::new(Array[@id.Multiaddr]) -> Self
+pub fn HolePuncher::start(Self, Int64) -> HolePunchMsg
+
+pub struct RelayHop {
+  default_limit : RelayLimit
+  ttl_ms : UInt64
+  reservations : Map[String, Reservation]
+  used_bytes : Map[String, UInt64]
+  started_ms : Map[String, UInt64]
+}
+pub fn RelayHop::connect(Self, @id.PeerId, @id.PeerId, UInt64) -> RelayStatus
+pub fn RelayHop::forward(Self, @id.PeerId, @id.PeerId, UInt64, UInt64) -> RelayStatus
+pub fn RelayHop::new(default_limit? : RelayLimit, ttl_ms? : UInt64) -> Self
+pub fn RelayHop::reserve(Self, @id.PeerId, Array[@id.Multiaddr], Bytes, UInt64) -> (RelayStatus, Reservation)
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RelayLimit {
+  duration_ms : UInt64
+  data_bytes : UInt64
+}
+pub fn RelayLimit::decode(BytesView) -> Self raise RelayError
+pub fn RelayLimit::encode(Self) -> Bytes
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RelayStatus {
+  Ok
+  ReservationRefused
+  ResourceLimitExceeded
+  PermissionDenied
+  ConnectionFailed
+  NoReservation
+  MalformedMessage
+  UnexpectedMessage
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Reservation {
+  peer : @id.PeerId
+  relay_addrs : Array[@id.Multiaddr]
+  expire_ms : UInt64
+  voucher : Bytes
+  limit : RelayLimit
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SyncSchedule {
+  rtt_ns : Int64
+  dial_at_ns : Int64
+  targets : Array[@id.Multiaddr]
+}
+
+// Type aliases
+
+// Traits

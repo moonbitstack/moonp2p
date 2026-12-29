@@ -4,13 +4,21 @@ package "moonbitstack/moonp2p/laws"
 // Values
 pub fn law_gossip_mesh_bounds(Int32, Int32, Int32) -> Bool
 
+pub fn law_gossip_outbound_quota(Int32, Int32, Int32) -> Bool
+
 pub fn law_kad_bucket_bounds(Int32) -> Bool
+
+pub fn law_kad_xor_strong_triangle(Int32, Int32, Int32) -> Bool
 
 pub fn law_metric_symmetric(Int32, Int32) -> Bool
 
 pub fn law_peer_multihash_len(Int32) -> Bool
 
+pub fn law_relay_quota_nonneg(Int32, Int32, Int32, Int32, Int32) -> Bool
+
 pub fn law_yamux_header_len(Int32) -> Bool
+
+pub fn law_yamux_window_safe(Int32, Int32, Int32, Int32) -> Bool
 
 // Errors
 

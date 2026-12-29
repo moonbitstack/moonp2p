@@ -1,9 +1,17 @@
 import {
+  "moonbitstack/moonbase/base32",
   "moonbitstack/moonbase/base58",
+  "moonbitstack/moonbase/multibase",
+  "moonbitstack/mooncrypt/curve",
   "moonbitstack/mooncrypt/hash/sha2",
+  "moonbitstack/mooncrypt/rsa",
+  "moonbitstack/mooncrypt/sign/ecdsa",
   "moonbitstack/mooncrypt/sign/ed25519",
   "moonbitstack/moonip",
+  "moonbitstack/moonproto/wire",
   "moonbitstack/moonvar/fixed",
   "moonbitstack/moonvar/leb128",
+  "moonbitstack/moonward",
   "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
 }

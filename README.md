@@ -33,13 +33,13 @@ import {
 ```moonbit
 test "readme_quick_start" {
   let seed : Bytes = b"\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f\x20"
-  let pid = @moonp2p.keypair_from_seed(seed[:]).peer_id()
+  let pid = @id.Keypair::from_seed(seed[:]).peer_id()
   assert_eq(pid.to_base58(), "QmVBgsUPEtaFT2tpJtMK26uFokxZtEAyxGwRdrtPd5acJB")
-  let ma = @moonp2p.parse_multiaddr(
+  let ma = @id.Multiaddr::parse(
     ("/ip4/127.0.0.1/tcp/4001/p2p/" + pid.to_base58())[:],
   )
   assert_eq(ma.encode().length(), 45)
-  let gs = @moonp2p.gossipsub(pid)
+  let gs = @pubsub.GossipSub::new(pid)
   gs.subscribe("blocks")
   let (msg, _) = gs.publish("blocks", 1UL, b"blk0")
   assert_eq(msg.message_id().length(), 32)
@@ -50,13 +50,17 @@ test "readme_quick_start" {
 
 | Package | What it does |
 |:--|:--|
-| `moonp2p` | Umbrella helpers: `keypair_from_seed`, `parse_multiaddr`, `swarm`, `kad`, `gossipsub`. |
-| `moonp2p/id` | `Keypair` (Ed25519), `PeerId` (SHA-256 multihash, base58btc), `Multiaddr` text and wire codecs, `IdError`. |
-| `moonp2p/mux` | `YamuxFrame` / `YamuxType` framing (`encode_yamux`, `decode_yamux`) and `NoiseSession` XX handshake over X25519 with ChaCha20-Poly1305. |
-| `moonp2p/swarm` | `Swarm` peer-address book backed by `mooncrdt` deltas, `IdentifyInfo`, `Transport` / `TransportKind`. |
-| `moonp2p/kad` | `KadTable` with `add_peer`, `closest_peers`, record put/get, plus `xor_distance` and `cmp_distance`. |
-| `moonp2p/pubsub` | `GossipSub` topics and mesh (`subscribe`, `graft`, `prune`, `publish`, `receive`) and `GossipMessage`. |
-| `moonp2p/laws` | Five provable invariants for multihash length, metric symmetry, bucket bounds, Yamux header length and mesh degree bounds. |
+| `moonp2p` | Pure `pub using` facade re-exporting every subpackage. |
+| `moonp2p/id` | Multi-key `Keypair` (Ed25519/Secp256k1/ECDSA-P256/RSA), `PeerId` (SHA-256 & inline Identity, base58btc & CIDv1), `Multiaddr` (17 protocols), `SignedEnvelope`, `PeerRecord`, `IdError`. |
+| `moonp2p/mux` | `multistream-select` (`V1Lazy`), full 3-message `NoiseHandshake` XX & `NoiseSession`, `libp2p-tls` `TlsSignedKey`, stateful `YamuxConn` and open `StreamMuxer` trait. |
+| `moonp2p/swarm` | `SwarmConfig`/`ConnLimits` (`@moonknob.Merge`), open `NetworkBehaviour`, `Swarm` CRDT address sync, `IdentifyInfo`/Push, `Ping`, AutoNAT v1/v2. |
+| `moonp2p/relay` | Circuit Relay v2 (`RelayHop` byte/duration quotas) and deterministic `HolePuncher` (DCUtR). |
+| `moonp2p/discover` | LAN mDNS (`_p2p._udp.local` TXT via `@moondns`) and WAN `RendezvousServer` (`/rendezvous/1.0.0`). |
+| `moonp2p/kad` | 256 LRS k-buckets (`RoutingTable`/`KBucket`), `/ipfs/kad/1.0.0` protobuf wire RPC, `KadQuery` (iterative alpha & disjoint paths), open `RecordValidator` and `KadTable`. |
+| `moonp2p/pubsub` | GossipSub v1.1 `P1`-`P7` `PeerScorer`, heartbeat mesh healing, PX/backoff and v1.2 `IDONTWANT` suppression. |
+| `moonp2p/rpc` | Bounded `RequestResponse[Req, Resp]` RPC, open `RpcCodec` and IPFS `BitswapEngine` 1.2.0 (`Want-Have`/`Want-Block`). |
+| `moonp2p/net` | `TcpTransport`, `QuicTransport` (QUIC v1 + WebTransport), `WebRtcTransport` and `SwarmRunner` (`@moonsync.Closable`/`AsyncClosable`). |
+| `moonp2p/laws` | Nine provable Z3 SMT invariants verified by `moon prove src/laws`. |
 
 ## Identity and multiaddrs
 

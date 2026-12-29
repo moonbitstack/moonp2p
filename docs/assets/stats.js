@@ -1,1 +1,1 @@
-window.MOONP2P_STATS = { "packages": 7, "items": 77, "protocols": 13, "laws": 5 };
+window.MOONP2P_STATS = { "packages": 11, "items": 339, "protocols": 17, "laws": 9 };
